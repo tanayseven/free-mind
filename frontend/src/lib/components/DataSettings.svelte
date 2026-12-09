@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Download, RefreshCw } from '@lucide/svelte';
 	import { ExportData, PickFolder, RebuildSearchIndex } from '$lib/api';
+	import { isMobile } from '$lib/platform';
 
 	let exportMessage = $state('');
 	let exportError = $state(false);
@@ -42,13 +43,20 @@
 <section class="flex flex-col gap-4">
 	<h2 class="text-sm font-semibold">Your data</h2>
 	<div class="flex flex-col gap-2">
-		<p class="text-sm text-muted-foreground">
-			Everything stays on this computer. Export a copy at any time: notes and journal entries as
-			Markdown files, and everything as JSON.
-		</p>
-		<button class={button} disabled={busy} onclick={exportAll}>
-			<Download class="size-4" /> Export…
-		</button>
+		{#if isMobile}
+			<!-- Android has no folder picker for the dialog plugin. -->
+			<p class="text-sm text-muted-foreground">
+				Everything stays on this phone. Exporting from Android isn’t available yet.
+			</p>
+		{:else}
+			<p class="text-sm text-muted-foreground">
+				Everything stays on this computer. Export a copy at any time: notes and journal entries as
+				Markdown files, and everything as JSON.
+			</p>
+			<button class={button} disabled={busy} onclick={exportAll}>
+				<Download class="size-4" /> Export…
+			</button>
+		{/if}
 		{#if exportMessage}
 			<p
 				class="text-sm break-all {exportError ? 'text-destructive' : 'text-muted-foreground'}"

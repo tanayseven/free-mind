@@ -49,7 +49,7 @@
 </svelte:head>
 
 <div class="flex min-h-0 flex-1 flex-col">
-	<div class="flex items-center gap-6 border-b border-border/50 px-6 pt-4">
+	<div class="flex items-center gap-6 border-b border-border/50 px-4 pt-4 md:px-6">
 		<h1 class="pb-3 text-lg font-semibold">Memory</h1>
 		<nav aria-label="Memory sections" class="flex gap-1">
 			{#each tabs as t (t.key)}
@@ -70,7 +70,9 @@
 		<div class="flex min-h-0 flex-1">
 			<aside
 				aria-label="Notes"
-				class="flex w-64 shrink-0 flex-col gap-1 overflow-y-auto border-r border-border/50 p-3"
+				class="w-full shrink-0 flex-col gap-1 overflow-y-auto p-3 md:flex md:w-64 md:border-r md:border-border/50 {noteId
+					? 'hidden'
+					: 'flex'}"
 			>
 				<button
 					onclick={newNote}
@@ -100,7 +102,9 @@
 			{#if noteId}
 				<NoteEditor {noteId} ondeleted={() => go({})} />
 			{:else}
-				<p class="p-6 text-sm text-muted-foreground">Pick a note, or start a new one.</p>
+				<p class="hidden p-6 text-sm text-muted-foreground md:block">
+					Pick a note, or start a new one.
+				</p>
 			{/if}
 		</div>
 	{/if}

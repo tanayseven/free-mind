@@ -39,7 +39,7 @@
 </script>
 
 <div class="flex min-h-0 flex-1">
-	<div class="flex min-w-0 flex-1 flex-col gap-3 p-6">
+	<div class="flex min-w-0 flex-1 flex-col gap-3 p-4 md:p-6">
 		<div class="flex items-center gap-2">
 			<button
 				aria-label="Previous day"
@@ -98,7 +98,7 @@
 	</div>
 	<aside
 		aria-label="Recent entries"
-		class="flex w-60 shrink-0 flex-col gap-1 overflow-y-auto border-l border-border/50 p-3"
+		class="hidden w-60 shrink-0 flex-col gap-1 overflow-y-auto border-l border-border/50 p-3 md:flex"
 	>
 		<span class="px-2 pb-1 text-xs font-medium text-muted-foreground">Recent entries</span>
 		{#each recent as entry (entry.id)}

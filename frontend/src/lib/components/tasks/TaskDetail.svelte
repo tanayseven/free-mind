@@ -181,7 +181,7 @@
 
 <aside
 	aria-label="Task details"
-	class="flex w-[22rem] shrink-0 flex-col gap-4 overflow-y-auto border-l border-border/50 p-5"
+	class="flex w-full shrink-0 flex-col gap-4 overflow-y-auto p-4 md:w-[22rem] md:border-l md:border-border/50 md:p-5"
 >
 	<div class="flex items-center justify-between">
 		<span class={label}>Task</span>

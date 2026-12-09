@@ -2,17 +2,19 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import type { Pathname } from '$app/types';
+	import { isMobile } from '$lib/platform';
 
 	let { children } = $props();
 
-	const sections: { href: Pathname; label: string }[] = [
+	const all: { href: Pathname; label: string }[] = [
 		{ href: '/settings', label: 'General' },
 		{ href: '/settings/blocking', label: 'Distraction blocking' }
 	];
+	const sections = all.filter((s) => !isMobile || s.href === '/settings');
 </script>
 
 <div class="flex min-h-0 flex-1 flex-col">
-	<div class="flex items-center gap-6 border-b border-border/50 px-6 pt-4">
+	<div class="flex items-center gap-6 border-b border-border/50 px-4 pt-4 md:px-6">
 		<h1 class="pb-3 text-lg font-semibold">Settings</h1>
 		<nav aria-label="Settings sections" class="flex gap-1">
 			{#each sections as s (s.href)}

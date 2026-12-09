@@ -5,7 +5,10 @@ declare global {
 		// interface Error {}
 		// interface Locals {}
 		// interface PageData {}
-		// interface PageState {}
+		interface PageState {
+			/** A sheet open on a phone, so Back closes it (see `+layout.svelte`). */
+			sheet?: 'capture' | 'search';
+		}
 		// interface Platform {}
 	}
 }

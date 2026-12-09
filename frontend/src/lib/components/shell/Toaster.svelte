@@ -15,7 +15,7 @@
 </script>
 
 <div
-	class="pointer-events-none fixed right-4 bottom-4 z-50 flex w-80 flex-col gap-2"
+	class="pointer-events-none fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-4 z-50 flex flex-col gap-2 md:bottom-4 md:left-auto md:w-80"
 	aria-live="polite"
 >
 	{#each toasts.items as toast (toast.id)}

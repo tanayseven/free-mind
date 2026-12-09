@@ -1,6 +1,9 @@
 <script lang="ts">
 	// Each kind of interruption can be turned off on its own (FR-08.3).
-	import type { Preferences } from '$lib/api';
+	import { onMount } from 'svelte';
+	import type { AlarmAccess, Preferences } from '$lib/api';
+	import { GetAlarmAccess, OpenAlarmSettings } from '$lib/api';
+	import { isMobile } from '$lib/platform';
 	import { dayPlan } from '$lib/plan.svelte';
 	import { attempt } from '$lib/toast.svelte';
 
@@ -27,14 +30,47 @@
 		if (!dayPlan.preferences) dayPlan.load();
 	});
 
+	// On Android, what the system allows: checked again on returning from its settings.
+	let access = $state<AlarmAccess | null>(null);
+	function checkAccess() {
+		if (!isMobile || document.visibilityState !== 'visible') return;
+		GetAlarmAccess()
+			.then((a) => (access = a))
+			.catch(() => {});
+	}
+	onMount(checkAccess);
+
 	function save(change: Partial<Preferences>) {
 		const current = dayPlan.preferences;
 		if (current) attempt(() => dayPlan.savePreferences({ ...current, ...change }));
 	}
 </script>
 
+<svelte:document onvisibilitychange={checkAccess} />
+
 <section class="flex flex-col gap-3" aria-labelledby="notifications-heading">
 	<h2 id="notifications-heading" class="text-sm font-semibold">Notifications</h2>
+	{#if access && !access.notifications}
+		<p class="flex flex-col items-start gap-1 text-sm text-muted-foreground">
+			Notifications are off for Chitta, so reminders and “time’s up” stay quiet.
+			<button
+				class="font-medium text-primary underline-offset-4 hover:underline"
+				onclick={() => attempt(() => OpenAlarmSettings('notifications'))}
+			>
+				Turn them on
+			</button>
+		</p>
+	{:else if access && !access.exactAlarms}
+		<p class="flex flex-col items-start gap-1 text-sm text-muted-foreground">
+			Reminders may arrive a few minutes late until Chitta can set exact alarms.
+			<button
+				class="font-medium text-primary underline-offset-4 hover:underline"
+				onclick={() => attempt(() => OpenAlarmSettings('alarms'))}
+			>
+				Allow exact alarms
+			</button>
+		</p>
+	{/if}
 	{#if dayPlan.preferences}
 		{@const prefs = dayPlan.preferences}
 		{#each toggles as t (t.key)}

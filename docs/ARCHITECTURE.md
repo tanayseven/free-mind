@@ -60,3 +60,35 @@ Chitta app (user privileges)                         Blocking helper (root / Loc
 - **Navigation:** `g` then a key opens a destination (`g h` Home, `g f` Focus, `g t` Tasks,
   `g m` Memory, `g i` Insights, `g s` Settings). The tray can open a page by emitting a
   `navigate` event with the path.
+
+## Android
+
+The same crate builds for Android (ADR 0005). `#[cfg(desktop)]` removes the daemon, hosts file,
+installer, IPC and tray; the blocking commands still exist on phones and answer "only on desktop".
+The frontend checks `isMobile` (`lib/platform.ts`) to hide blocking and to switch to the phone
+layout (top bar and bottom tabs below the `md` breakpoint).
+
+Android stops apps in the background, so anything that must happen while Chitta isn't running is
+handed to Kotlin (`src-tauri/gen/android/app/src/main/java/tech/tanay/chitta/`):
+
+```
+Rust (mobile.rs)  ── run_mobile_plugin ──►  ChittaPlugin.kt ──► Native.kt
+  follow_focus        startFocus / stopFocus      ongoing notification + deadline alarm
+  sync_device         takeDelivered               reminder ids delivered since last sync
+                      scheduleReminders           AlarmManager, mirrored in SharedPreferences
+                      updateWidget                PrioritiesWidget
+  take_launch_action  takeLaunchAction            share sheet, Capture tile, widget, notification
+```
+
+- **Reminders:** on Android `scheduler.rs` sends only the "due today" note; `AlarmReceiver`
+  delivers reminders, and `BootReceiver` re-arms them after a restart or update. The frontend
+  calls `sync_device` after every change and whenever the app comes back to the foreground, which
+  records what Kotlin delivered and hands it the reminders still waiting.
+- **Focus:** each session transition calls `mobile::follow_focus`, which shows or removes the
+  ongoing notification and sets the "time's up" alarm. The Rust timer thread still emits
+  `focus-due` but leaves the notification to Kotlin.
+- **Launch actions:** Kotlin stores why the app was opened; the frontend takes it on start and on
+  returning to the foreground, then opens Quick Capture or Focus, or saves shared text to the inbox.
+
+Build with `make android-debug` (or `android-dev` for hot reload). The Tauri CLI used must be the
+frontend's (`frontend/node_modules/.bin/tauri`), the same one Gradle calls back into.

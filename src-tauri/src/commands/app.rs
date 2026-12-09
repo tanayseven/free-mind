@@ -1,17 +1,8 @@
 use serde::Serialize;
-use tauri::AppHandle;
-
-use crate::tray;
-
 #[derive(Serialize)]
 pub struct Environment {
     platform: String,
     arch: String,
-}
-
-#[tauri::command]
-pub fn set_status_icon(app: AppHandle, status: tray::Status) -> Result<(), String> {
-    tray::set_status(&app, status).map_err(|e| e.to_string())
 }
 
 #[tauri::command]

@@ -327,7 +327,35 @@ The PRD puts planning in the MVP but no phase covers it, so it gets its own phas
 
 Done when: scenario 14.4 (low-energy day) passes.
 
-### Phase 4 — Android companion (≈ 2 weeks)
+### Phase 4 — Android companion (≈ 2 weeks) — ✅ built
+
+Built with Tauri v2 Android instead of Kotlin + Compose (ADR 0005, resolving D2 and D3): the same
+crate, database code and Svelte UI run on the phone, and Kotlin covers only what needs the system.
+
+- **Project:** `src-tauri/gen/android` is generated once by `tauri android init` and then committed
+  and edited (Kotlin, manifest, resources, signing). Desktop-only modules (`daemon`, `hosts`,
+  `install`, `ipc`, `tray`) are `#[cfg(desktop)]`; the blocking commands answer "only on desktop"
+  on phones, and the UI hides blocking there (`lib/platform.ts`).
+- **Phone layout:** below the `md` breakpoint a top bar (search, settings) and bottom tabs (Home,
+  Tasks, Capture, Focus, Memory) replace the sidebar, and lists and details show one at a time.
+  Android Back closes an open sheet before it leaves the page.
+- **Native parts** (`ChittaPlugin`, Kotlin, called from `mobile.rs`):
+  - share sheet target: shared text goes straight to the inbox;
+  - Quick Settings tile "Capture", and a "Capture a thought" action on the focus notification;
+  - home-screen widget with today's priorities and a capture button;
+  - an ongoing notification with a chronometer while a session runs, and the "time's up" alarm;
+  - reminders handed to `AlarmManager`, so they fire with Chitta stopped and are re-armed after a
+    restart. Delivered ids come back to Rust on the next sync and are marked in the database.
+- **Changed from the plan:** the running session is an ongoing notification, not a foreground
+  service. The database already survives the process being killed, and the deadline is an alarm,
+  so nothing needs to stay alive (and Play's special-use review is avoided). Exact alarms need the
+  user's permission on Android 14+; until it's granted, Settings says reminders may be a few
+  minutes late and links to the system screen.
+- **Not yet:** export from Android (no folder picker), the "due today" note while Chitta isn't
+  running, and an `android` job in CI (the release workflow builds the APK/AAB).
+
+Original plan:
+
 
 1. **Spike first (2 days):** Tauri v2 Android build of the existing Svelte UI against a Kotlin Compose
    shell. See open decision D2. The rest of this phase assumes Kotlin + Compose + Room, as the PRD
@@ -376,7 +404,7 @@ operations) never loses an edit.
 | Global quick-capture shortcut (`tauri-plugin-global-shortcut`) opening a small always-on-top capture window, even with the main window hidden | FR-01.1, PRD §6.1 |
 | Tray menu: Quick capture, current session (time left, pause/resume), Today's top priority, Open, Quit | PRD §6.1 |
 | Launch at startup (`tauri-plugin-autostart`), off by default | PRD §6.1 |
-| Blocking as an adapter: `BlockingAdapter` trait, hosts-file daemon as the first implementation; easy override (the existing unblock countdown). "Block during this session" already exists from Phase 2 | PRD §5.9 |
+| Blocking as an adapter: `BlockingAdapter` trait, hosts-file daemon as the first implementation, Android app blocking by overlay as the second ([plan](plans/android-app-blocking.md)); easy override (the existing unblock countdown). "Block during this session" already exists from Phase 2 | PRD §5.9 |
 | Break prompts after a session (e.g. 5 min after a 25-minute Pomodoro), optional | FR-04.7 |
 | Insights: focus history, sessions per day/week, weekly review (what moved, what carried over, open questions); descriptive only, no scores | PRD §7.1 |
 | Backup and restore: SQLite online backup to a file, scheduled local backups, restore into a clean install tested in CI | PRD §11.2–11.3 |
@@ -411,8 +439,8 @@ workflow tests and (Phase 4) the Android job.
 | # | Decision | Recommendation | Resolve by |
 |---|----------|----------------|------------|
 | D1 | Desktop stack (PRD says Wails + Go) | Keep Tauri v2 + Rust; record as ADR 0001 | Phase 0 |
-| D2 | Android UI | Kotlin + Compose (PRD). Tauri v2 Android is a real option the PRD didn't consider because Wails can't target Android: it would reuse the Svelte UI and Rust core, but widgets, QS tiles and the foreground service need Kotlin plugins anyway. Decide after the 2-day spike. | Phase 4 start |
-| D3 | Android DB | Room, schema checked against `contracts/schemas` | Phase 4 |
+| D2 | Android UI | ✅ Tauri v2 Android with Kotlin for the system parts (ADR 0005) | Phase 4 start |
+| D3 | Android DB | ✅ The same Rust SQLite code as desktop (ADR 0005) | Phase 4 |
 | D4 | Sync service language | Rust (`axum`) to share types and conflict logic with desktop | Phase 5 |
 | D5 | Encryption at rest | OS disk encryption for now; revisit SQLCipher before sync ships | Before Phase 5 |
 | D6 | Licence | Choose after a dependency review | Before the repo is public |

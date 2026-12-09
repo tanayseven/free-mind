@@ -1,7 +1,10 @@
 //! Distraction blocking: which hosts to block, and whether the feature is on.
 //! The hosts file itself is only written by the daemon (see `daemon`).
 
-use crate::db::{settings, websites, Db};
+#[cfg(desktop)]
+use crate::db::websites;
+use crate::db::{settings, Db};
+#[cfg(desktop)]
 use crate::{hosts, install};
 
 pub const ENABLED: &str = "blocking_enabled";
@@ -11,10 +14,22 @@ pub const ENABLED: &str = "blocking_enabled";
 pub fn is_enabled(db: &Db) -> Result<bool, String> {
     Ok(db
         .with(|c| settings::get::<bool>(c, ENABLED))?
-        .unwrap_or_else(install::is_installed))
+        .unwrap_or_else(daemon_installed))
+}
+
+#[cfg(desktop)]
+fn daemon_installed() -> bool {
+    install::is_installed()
+}
+
+/// There's no hosts-file blocking on Android or iOS.
+#[cfg(mobile)]
+fn daemon_installed() -> bool {
+    false
 }
 
 /// Enabled sites from the stored list, with their `www.` variants.
+#[cfg(desktop)]
 pub fn enabled_domains(db: &Db) -> Result<Vec<String>, String> {
     let list = db.with(|c| websites::list(c))?;
     Ok(with_www(
@@ -25,6 +40,7 @@ pub fn enabled_domains(db: &Db) -> Result<Vec<String>, String> {
 /// Adds a `www.` variant for every domain, since the hosts file matches exact
 /// hostnames and the website list keeps one row per site. Keeps order, drops
 /// duplicates and anything that isn't a plain hostname.
+#[cfg(desktop)]
 fn with_www(domains: impl IntoIterator<Item = String>) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for domain in domains {

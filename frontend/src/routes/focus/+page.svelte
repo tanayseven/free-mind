@@ -12,7 +12,7 @@
 	<title>Focus · Chitta</title>
 </svelte:head>
 
-<div class="mx-auto flex w-full max-w-2xl flex-col gap-6 p-8">
+<div class="mx-auto flex w-full max-w-2xl flex-col gap-6 p-4 md:p-8">
 	{#if !focus.loaded}
 		<p class="text-sm text-muted-foreground" role="status">Loading…</p>
 	{:else if focus.session}

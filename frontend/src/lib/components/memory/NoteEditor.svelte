@@ -99,7 +99,10 @@
 {#if missing}
 	<p class="p-6 text-sm text-muted-foreground">This note no longer exists.</p>
 {:else if loadedId}
-	<div class="flex min-h-0 flex-1 flex-col gap-3 p-6">
+	<div class="flex min-h-0 flex-1 flex-col gap-3 p-4 md:p-6">
+		<a href={resolve('/memory')} class="w-fit text-sm text-primary hover:underline md:hidden"
+			>← All notes</a
+		>
 		<div class="flex items-center gap-3">
 			<input
 				bind:value={title}

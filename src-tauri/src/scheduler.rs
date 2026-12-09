@@ -19,9 +19,15 @@ pub fn start(app: &AppHandle) {
     std::thread::spawn(move || loop {
         let local = Local::now();
         let today = local.format("%Y-%m-%d").to_string();
-        let notices = app
-            .state::<Db>()
-            .write(|tx, s| reminders::collect(tx, &today, local.hour(), s));
+        let notices = app.state::<Db>().write(|tx, s| {
+            // Android delivers reminders with alarms, which work while
+            // Chitta isn't running (`mobile::sync_device`).
+            if cfg!(target_os = "android") {
+                reminders::collect_due(tx, &today, local.hour(), s)
+            } else {
+                reminders::collect(tx, &today, local.hour(), s)
+            }
+        });
         match notices {
             Ok(notices) => {
                 for n in notices {

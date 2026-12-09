@@ -2,6 +2,7 @@
 // the header and the blocking settings all see the same thing, whichever page
 // is open.
 
+import { isMobile } from './platform';
 import {
 	CheckBlocking,
 	ConnectToDaemon,
@@ -64,6 +65,10 @@ class Blocking {
 	);
 
 	async load() {
+		if (isMobile) {
+			this.loaded = true; // no hosts-file blocking on a phone
+			return;
+		}
 		try {
 			const settings = await LoadSettings();
 			this.enabled = settings.blockingEnabled;
@@ -77,6 +82,8 @@ class Blocking {
 	}
 
 	saveWebsites(list: WebsiteEntry[]) {
+		// The list isn't loaded on a phone; saving it would delete every site.
+		if (isMobile) return;
 		this.saving = SaveBlockedWebsites(list).catch((e: unknown) =>
 			console.error('Failed to save blocked websites:', e)
 		);

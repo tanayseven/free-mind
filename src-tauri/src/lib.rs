@@ -1,13 +1,20 @@
 mod blocking;
 mod commands;
+#[cfg(desktop)]
 pub mod daemon;
 mod db;
 mod focus;
+// Distraction blocking and the tray are desktop only.
+#[cfg(desktop)]
 mod hosts;
+#[cfg(desktop)]
 mod install;
+#[cfg(desktop)]
 mod ipc;
+mod mobile;
 mod scheduler;
 mod timer;
+#[cfg(desktop)]
 mod tray;
 
 use tauri::Manager;
@@ -23,6 +30,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
+        .plugin(mobile::init())
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
@@ -34,18 +42,21 @@ pub fn run() {
                 .ok()
                 .flatten();
             app.manage(db);
+            // Before the first schedule, which sets the tray icon.
+            #[cfg(desktop)]
+            tray::create(app.handle())?;
             app.manage(timer::FocusTimer::default());
             app.state::<timer::FocusTimer>()
                 .schedule(app.handle(), open.as_ref());
             scheduler::start(app.handle());
-            tray::create(app.handle())?;
             Ok(())
         })
         // Closing the window hides it; the app keeps running in the tray.
-        .on_window_event(|window, event| {
-            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+        .on_window_event(|_window, _event| {
+            #[cfg(desktop)]
+            if let tauri::WindowEvent::CloseRequested { api, .. } = _event {
                 api.prevent_close();
-                let _ = window.hide();
+                let _ = _window.hide();
             }
         })
         .invoke_handler(tauri::generate_handler![
@@ -61,7 +72,6 @@ pub fn run() {
             settings::save_settings,
             settings::load_preferences,
             settings::save_preferences,
-            app::set_status_icon,
             app::environment,
             inbox::capture,
             inbox::list_inbox,
@@ -130,6 +140,10 @@ pub fn run() {
             planning::create_reminder,
             planning::task_reminders,
             planning::delete_reminder,
+            mobile::sync_device,
+            mobile::take_launch_action,
+            mobile::alarm_access,
+            mobile::open_alarm_settings,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")

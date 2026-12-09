@@ -12,6 +12,7 @@
 	import { changes } from '$lib/changes.svelte';
 	import { localToday, longDate } from '$lib/dates';
 	import { focus } from '$lib/focus.svelte';
+	import { isMobile } from '$lib/platform';
 	import { sessionLabel } from '$lib/focus';
 	import BlockingSummary from '$lib/components/shell/BlockingSummary.svelte';
 	import ResumeCard from '$lib/components/focus/ResumeCard.svelte';
@@ -62,7 +63,7 @@
 	<meta name="description" content="Focus, planning and memory for people with ADHD" />
 </svelte:head>
 
-<div class="mx-auto flex w-full max-w-2xl flex-col gap-6 p-8">
+<div class="mx-auto flex w-full max-w-2xl flex-col gap-6 p-4 md:p-8">
 	<section class="flex flex-col gap-1">
 		<h1 class="text-xl font-semibold">Home</h1>
 		<p class="text-sm text-muted-foreground">{longDate(today)}</p>
@@ -173,7 +174,7 @@
 		</div>
 	{/if}
 
-	{#if blocking.loaded && !dayPlan.low}
+	{#if blocking.loaded && !dayPlan.low && !isMobile}
 		<section class={card}>
 			<ShieldCheck class="mt-0.5 size-5 shrink-0 text-primary" strokeWidth={1.5} />
 			<div class="flex flex-col gap-1">
@@ -194,7 +195,7 @@
 		</section>
 	{/if}
 
-	<p class="text-sm text-muted-foreground">
+	<p class="hidden text-sm text-muted-foreground md:block">
 		Press <kbd class="rounded border border-border px-1 text-xs">⌘K</kbd> (or Ctrl K) anywhere to
 		capture a thought, and <kbd class="rounded border border-border px-1 text-xs">/</kbd> to search.
 	</p>

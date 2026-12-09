@@ -108,7 +108,9 @@
 							onclick={() => (showBody = true)}>Add details</button
 						>
 					{/if}
-					<span class="ml-auto text-xs text-muted-foreground">Enter to save · Esc to close</span>
+					<span class="ml-auto hidden text-xs text-muted-foreground md:inline"
+						>Enter to save · Esc to close</span
+					>
 				</div>
 				{#if error}
 					<p class="text-sm text-destructive" role="alert">{error}</p>

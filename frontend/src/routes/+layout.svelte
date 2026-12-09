@@ -1,7 +1,7 @@
 <script lang="ts">
 	import '../app.css';
-	import { onMount } from 'svelte';
-	import { goto } from '$app/navigation';
+	import { onMount, untrack } from 'svelte';
+	import { goto, pushState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import type { Pathname } from '$app/types';
 	import { page } from '$app/state';
@@ -15,13 +15,16 @@
 		Plus,
 		Search as SearchIcon
 	} from '@lucide/svelte';
-	import { SetStatusIcon, TaskCounts } from '$lib/api';
+	import { TaskCounts } from '$lib/api';
 	import { appearance } from '$lib/appearance.svelte';
 	import { blocking } from '$lib/blocking.svelte';
 	import { changes } from '$lib/changes.svelte';
 	import { focus } from '$lib/focus.svelte';
 	import { dayPlan } from '$lib/plan.svelte';
 	import { localToday } from '$lib/dates';
+	import { handleLaunch, syncSoon } from '$lib/device';
+	import { isMobile } from '$lib/platform';
+	import { toasts } from '$lib/toast.svelte';
 	import { createChordHandler, destinations, isActive, isTyping } from '$lib/navigation';
 	import StatusDot from '$lib/components/modes/StatusDot.svelte';
 	import QuickCapture from '$lib/components/shell/QuickCapture.svelte';
@@ -40,6 +43,12 @@
 		'/settings': Settings
 	};
 
+	// Insights and Settings are reached from the top bar on a phone.
+	// Capture sits in the middle, before Focus.
+	const phoneTabs = (['/', '/tasks', '/focus', '/memory'] as const).map(
+		(href) => destinations.find((d) => d.href === href)!
+	);
+
 	const onChord = createChordHandler();
 	const captureKey =
 		typeof navigator !== 'undefined' && /Mac/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K';
@@ -55,6 +64,58 @@
 			.then((c) => (inboxCount = c.inbox))
 			.catch(() => {}); // not running inside Tauri (tests, plain browser)
 	});
+
+	// On a phone, Back closes an open sheet instead of leaving the page: an
+	// open sheet adds a history entry, and going back closes it.
+	// Each effect follows one side only, or going back would push the entry again.
+	const sheet = $derived(captureOpen ? 'capture' : searchOpen ? 'search' : undefined);
+	$effect(() => {
+		const wanted = sheet;
+		if (!isMobile) return;
+		untrack(() => {
+			const shown = page.state.sheet;
+			if (wanted && shown !== wanted) pushState('', { sheet: wanted });
+			else if (!wanted && shown) history.back();
+		});
+	});
+	$effect(() => {
+		const shown = page.state.sheet;
+		if (!isMobile || shown) return;
+		// Back pressed: the entry is gone, so close what it stood for.
+		untrack(() => {
+			captureOpen = false;
+			searchOpen = false;
+		});
+	});
+
+	// The phone's alarms and widget follow every change.
+	$effect(() => {
+		void changes.version;
+		if (isMobile) syncSoon();
+	});
+
+	// Opened from the Capture tile, the focus notification or the share sheet.
+	function onLaunch() {
+		handleLaunch({
+			capture: () => {
+				searchOpen = false;
+				captureOpen = true;
+			},
+			focus: () => goto(resolve('/focus')),
+			shared: () => {
+				changes.bump();
+				toasts.show('Saved to your inbox');
+			}
+		}).catch((e: unknown) => toasts.error(String(e)));
+	}
+
+	function onvisibilitychange() {
+		if (!isMobile || document.visibilityState !== 'visible') return;
+		onLaunch();
+		// A new day for the widget, and reminders delivered while away.
+		syncSoon(0);
+		dayPlan.load();
+	}
 
 	function onkeydown(event: KeyboardEvent) {
 		// Quick capture works from anywhere, even mid-typing (FR-01.1).
@@ -77,12 +138,6 @@
 		}
 	}
 
-	// Tray + window icon follow the blocking state.
-	$effect(() => {
-		const status = blocking.status;
-		SetStatusIcon(status).catch((e: unknown) => console.error('Failed to set status icon:', e));
-	});
-
 	// Save the website list whenever it changes (JSON.stringify reads every field).
 	$effect(() => {
 		if (!blocking.loaded) return;
@@ -94,6 +149,7 @@
 		blocking.load();
 		focus.load(true);
 		dayPlan.load();
+		if (isMobile) onLaunch();
 
 		// The tray asks the window to open a page (e.g. blocking settings).
 		let unlisten: (() => void) | undefined;
@@ -109,11 +165,31 @@
 </script>
 
 <svelte:window {onkeydown} />
+<svelte:document {onvisibilitychange} />
 
-<div class="app flex h-screen overflow-hidden">
+<div class="app flex h-dvh flex-col overflow-hidden md:flex-row">
+	<!-- Phone: a top bar with search and settings, and tabs at the bottom. -->
+	<header
+		class="flex shrink-0 items-center gap-1 border-b border-sidebar-border bg-sidebar px-4 pt-[env(safe-area-inset-top)] md:hidden"
+	>
+		<span class="py-3 text-lg font-bold tracking-tight">Chitta</span>
+		<button
+			aria-label="Search"
+			onclick={() => (searchOpen = true)}
+			class="ml-auto rounded-md p-2 text-muted-foreground hover:text-foreground"
+			><SearchIcon class="size-5" /></button
+		>
+		<a
+			href={resolve('/settings')}
+			aria-label="Settings"
+			class="rounded-md p-2 text-muted-foreground hover:text-foreground"
+			><Settings class="size-5" /></a
+		>
+	</header>
+
 	<nav
 		aria-label="Main"
-		class="flex w-52 shrink-0 flex-col gap-1 border-r border-sidebar-border bg-sidebar px-3 py-4"
+		class="hidden w-52 shrink-0 flex-col gap-1 border-r border-sidebar-border bg-sidebar px-3 py-4 md:flex"
 	>
 		<span class="px-2 pb-3 text-lg font-bold tracking-tight">Chitta</span>
 		<button
@@ -172,6 +248,44 @@
 	<main class="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">
 		{@render children()}
 	</main>
+
+	<nav
+		aria-label="Main"
+		class="flex shrink-0 items-stretch justify-around border-t border-sidebar-border bg-sidebar pb-[max(env(safe-area-inset-bottom),1.25rem)] md:hidden"
+	>
+		{#each phoneTabs as d (d.href)}
+			{@const Icon = icons[d.href]}
+			{@const active = isActive(d.href, page.url.pathname)}
+			{#if d.href === '/focus'}
+				<button
+					aria-label="Capture"
+					onclick={() => (captureOpen = true)}
+					class="my-1.5 flex w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xs"
+					><Plus class="size-6" /></button
+				>
+			{/if}
+			<a
+				href={resolve(d.href)}
+				aria-current={active ? 'page' : undefined}
+				class="relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium {active
+					? 'text-primary'
+					: 'text-muted-foreground'}"
+			>
+				<Icon class="size-5" />
+				{d.href === '/focus' && focus.session
+					? focus.session.status === 'paused'
+						? 'Paused'
+						: focus.face
+					: d.label}
+				{#if d.href === '/tasks' && inboxCount > 0}
+					<span
+						class="absolute top-1 right-1/4 rounded-full bg-primary px-1 text-[10px] text-primary-foreground"
+						>{inboxCount}</span
+					>
+				{/if}
+			</a>
+		{/each}
+	</nav>
 </div>
 
 <QuickCapture bind:open={captureOpen} />

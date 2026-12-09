@@ -252,7 +252,7 @@
 <div class="flex min-h-0 flex-1">
 	<nav
 		aria-label="Task views"
-		class="flex w-56 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-border/50 p-3"
+		class="hidden w-56 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-border/50 p-3 md:flex"
 	>
 		{#each views as v (v.key)}
 			{@const active = !projectId && view === v.key}
@@ -366,7 +366,33 @@
 		</form>
 	</nav>
 
-	<section class="flex min-w-0 flex-1 flex-col overflow-y-auto px-6 py-5">
+	<section
+		class="min-w-0 flex-1 flex-col overflow-y-auto px-4 py-4 md:flex md:px-6 md:py-5 {taskId
+			? 'hidden'
+			: 'flex'}"
+	>
+		<!-- Phone: the views and projects as one menu instead of the side list. -->
+		<select
+			aria-label="Show"
+			class="mb-4 h-9 rounded-md border border-input bg-background px-2 text-sm md:hidden"
+			value={projectId ? `project:${projectId}` : view}
+			onchange={(e) => {
+				const v = e.currentTarget.value;
+				if (v.startsWith('project:')) go({ project: v.slice(8), task: null });
+				else go({ view: v, project: null, task: null });
+			}}
+		>
+			{#each views as v (v.key)}
+				<option value={v.key}>{v.label}</option>
+			{/each}
+			{#if projects.length}
+				<optgroup label="Projects">
+					{#each projects as p (p.id)}
+						<option value="project:{p.id}">{p.name}</option>
+					{/each}
+				</optgroup>
+			{/if}
+		</select>
 		{#if project}
 			<div class="flex flex-col gap-2 pb-4">
 				<input

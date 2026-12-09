@@ -105,35 +105,70 @@ pub fn delete(tx: &Transaction, id: &str, stamp: &Stamp) -> Result<()> {
 ///
 /// `today` and `hour` are local; `stamp.now` is UTC.
 pub fn collect(tx: &Transaction, today: &str, hour: u32, stamp: &Stamp) -> Result<Vec<Notice>> {
-    let prefs: Preferences = settings::preferences(tx)?;
-    let mut notices = Vec::new();
+    let mut notices = collect_reminders(tx, stamp)?;
+    notices.extend(collect_due(tx, today, hour, stamp)?);
+    Ok(notices)
+}
 
+/// The SQL condition for a reminder still waiting to fire: not delivered, not
+/// deleted, and not about a task that's done or deleted.
+const WAITING: &str = "delivered_at IS NULL AND deleted_at IS NULL
+    AND NOT EXISTS (SELECT 1 FROM tasks t WHERE t.id = r.target_id
+        AND (t.deleted_at IS NOT NULL OR t.status = 'done'))";
+
+/// Reminders that are due now, marked as delivered.
+pub fn collect_reminders(tx: &Transaction, stamp: &Stamp) -> Result<Vec<Notice>> {
+    let prefs: Preferences = settings::preferences(tx)?;
     let mut stmt = tx.prepare(&format!(
-        "SELECT {COLUMNS} FROM reminders r
-         WHERE delivered_at IS NULL AND deleted_at IS NULL AND fire_at <= ?1
-             AND NOT EXISTS (SELECT 1 FROM tasks t WHERE t.id = r.target_id
-                 AND (t.deleted_at IS NOT NULL OR t.status = 'done'))
-         ORDER BY fire_at"
+        "SELECT {COLUMNS} FROM reminders r WHERE {WAITING} AND fire_at <= ?1 ORDER BY fire_at"
     ))?;
     let due: Vec<Reminder> = stmt
         .query_map([&stamp.now], from_row)?
         .collect::<rusqlite::Result<_>>()?;
     drop(stmt);
-    for reminder in &due {
+    let ids: Vec<String> = due.iter().map(|r| r.id.clone()).collect();
+    mark_delivered(tx, &ids, stamp)?;
+    Ok(if prefs.notify_reminders {
+        due.into_iter()
+            .map(|r| Notice {
+                title: "Reminder".into(),
+                body: r.title,
+            })
+            .collect()
+    } else {
+        Vec::new()
+    })
+}
+
+/// Every reminder still waiting to fire, soonest first: what Android hands to
+/// its alarm manager, which delivers them while Chitta isn't running.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+pub fn pending(conn: &Connection) -> Result<Vec<Reminder>> {
+    let mut stmt = conn.prepare(&format!(
+        "SELECT {COLUMNS} FROM reminders r WHERE {WAITING} ORDER BY fire_at"
+    ))?;
+    let rows = stmt.query_map([], from_row)?;
+    Ok(rows.collect::<rusqlite::Result<_>>()?)
+}
+
+/// Records reminders as delivered. Ids that are unknown or already delivered
+/// are skipped.
+pub fn mark_delivered(tx: &Transaction, ids: &[String], stamp: &Stamp) -> Result<()> {
+    for id in ids {
         tx.execute(
             "UPDATE reminders SET delivered_at = ?2, updated_at = ?2, device_id = ?3,
                  version = version + 1
-             WHERE id = ?1",
-            params![reminder.id, stamp.now, stamp.device_id],
+             WHERE id = ?1 AND delivered_at IS NULL",
+            params![id, stamp.now, stamp.device_id],
         )?;
-        if prefs.notify_reminders {
-            notices.push(Notice {
-                title: "Reminder".into(),
-                body: reminder.title.clone(),
-            });
-        }
     }
+    Ok(())
+}
 
+/// Once a day after [`DUE_HOUR`], a single note listing the tasks due today.
+pub fn collect_due(tx: &Transaction, today: &str, hour: u32, stamp: &Stamp) -> Result<Vec<Notice>> {
+    let prefs: Preferences = settings::preferences(tx)?;
+    let mut notices = Vec::new();
     let notified: Option<String> = settings::get(tx, DUE_NOTIFIED)?;
     if hour >= DUE_HOUR && notified.as_deref() != Some(today) {
         settings::set(tx, DUE_NOTIFIED, &today, &stamp.now)?;
@@ -317,5 +352,35 @@ mod tests {
         ))
         .is_empty());
         assert!(db.write(|tx, s| create(tx, &t, "soon", None, s)).is_err());
+    }
+
+    #[test]
+    fn pending_lists_waiting_reminders_until_marked_delivered() {
+        let db = Db::open_in_memory().unwrap();
+        let t = task(&db, "Call", None);
+        let done = task(&db, "Done", None);
+        let a = db
+            .write(|tx, s| create(tx, &t, "2026-12-09T03:00:00Z", None, s))
+            .unwrap();
+        let b = db
+            .write(|tx, s| create(tx, &t, "2026-12-09T01:00:00Z", None, s))
+            .unwrap();
+        db.write(|tx, s| create(tx, &done, "2026-12-09T02:00:00Z", None, s))
+            .unwrap();
+        db.write(|tx, s| tasks::set_status(tx, &done, "done", s))
+            .unwrap();
+        let ids = |db: &Db| -> Vec<String> {
+            db.with(|c| pending(c))
+                .unwrap()
+                .into_iter()
+                .map(|r| r.id)
+                .collect()
+        };
+        assert_eq!(ids(&db), vec![b.id.clone(), a.id.clone()]);
+        db.write(|tx, s| mark_delivered(tx, &[b.id.clone(), "unknown".into()], s))
+            .unwrap();
+        assert_eq!(ids(&db), vec![a.id.clone()]);
+        // Delivered on the phone, so the desktop never shows it again.
+        assert!(at(&db, "2026-12-09T02:00:00.000Z", collect_reminders).is_empty());
     }
 }

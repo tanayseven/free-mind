@@ -8,11 +8,6 @@ export interface EnvironmentInfo {
 	arch: string;
 }
 
-/** Swaps the tray and window icon. */
-export function SetStatusIcon(status: AppStatus): Promise<void> {
-	return invoke('set_status_icon', { status });
-}
-
 export function Environment(): Promise<EnvironmentInfo> {
 	return invoke('environment');
 }

@@ -32,6 +32,14 @@ impl FocusTimer {
     /// this session's, if it's running with time left.
     pub fn schedule(&self, app: &AppHandle, session: Option<&Session>) {
         let generation = self.generation.fetch_add(1, Ordering::SeqCst) + 1;
+        crate::mobile::follow_focus(app, session, now_ms());
+        #[cfg(desktop)]
+        {
+            let focusing = session.is_some_and(|s| s.status == crate::focus::Status::Running);
+            if let Err(e) = crate::tray::show_focus(app, focusing) {
+                eprintln!("Couldn't update the tray icon: {e}");
+            }
+        }
         let Some(session) = session else { return };
         let Some(deadline) = session.clock().ok().and_then(|c| c.deadline()) else {
             return;
@@ -63,6 +71,10 @@ impl FocusTimer {
 
 fn notify(app: &AppHandle, session_id: &str, what: &str) {
     let _ = app.emit("focus-due", session_id);
+    // Android's deadline alarm notifies there, even with Chitta stopped.
+    if cfg!(target_os = "android") {
+        return;
+    }
     let wanted = app
         .state::<Db>()
         .with(|c| settings::preferences(c))
