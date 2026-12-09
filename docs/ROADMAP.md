@@ -190,7 +190,21 @@ Goal: the app launches as Chitta with real persistence and the new navigation sh
 Done when: app restarts keep settings and the block list; migrations test passes; all existing
 blocking flows still work from Settings.
 
-### Phase 1 — External brain (≈ 2 weeks)
+### Phase 1 — External brain (≈ 2 weeks) — ✅ done
+
+Built as planned. Details worth knowing:
+
+- Due, defer and journal dates are local calendar days (`due_date`, not the PRD's `due_at`
+  timestamp): a due *day* shouldn't shift with time zones. The frontend sends today's date.
+- Without daily planning (Phase 3), **Today** means: doing, due today or earlier, or deferred
+  until today or earlier. Phase 3 adds the chosen priorities on top.
+- `change_log` and the search index are maintained by SQL triggers, so no write path can forget
+  them. Rebuilding the index is tested to give the same results as the live one.
+- Undo covers completing, archiving and deleting tasks, deleting notes, archiving inbox items and
+  archiving projects. Turning an inbox item into a task opens the task so a next action can be
+  added right away.
+- Task and project pages use query parameters (`/tasks?task=…`) rather than dynamic routes,
+  because the pages are prerendered for the Tauri webview.
 
 Goal: an offline task and memory system the user can use every day.
 

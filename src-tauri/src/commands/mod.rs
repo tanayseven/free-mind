@@ -7,4 +7,9 @@
 
 pub mod app;
 pub mod blocking;
+pub mod data;
+pub mod inbox;
+pub mod notes;
+pub mod projects;
 pub mod settings;
+pub mod tasks;

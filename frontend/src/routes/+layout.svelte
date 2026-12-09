@@ -5,12 +5,26 @@
 	import { resolve } from '$app/paths';
 	import type { Pathname } from '$app/types';
 	import { page } from '$app/state';
-	import { House, Target, ListTodo, Brain, ChartNoAxesColumn, Settings } from '@lucide/svelte';
-	import { SetStatusIcon } from '$lib/api';
+	import {
+		House,
+		Target,
+		ListTodo,
+		Brain,
+		ChartNoAxesColumn,
+		Settings,
+		Plus,
+		Search as SearchIcon
+	} from '@lucide/svelte';
+	import { SetStatusIcon, TaskCounts } from '$lib/api';
 	import { appearance } from '$lib/appearance.svelte';
 	import { blocking } from '$lib/blocking.svelte';
-	import { createChordHandler, destinations, isActive } from '$lib/navigation';
+	import { changes } from '$lib/changes.svelte';
+	import { localToday } from '$lib/dates';
+	import { createChordHandler, destinations, isActive, isTyping } from '$lib/navigation';
 	import StatusDot from '$lib/components/modes/StatusDot.svelte';
+	import QuickCapture from '$lib/components/shell/QuickCapture.svelte';
+	import SearchDialog from '$lib/components/shell/SearchDialog.svelte';
+	import Toaster from '$lib/components/shell/Toaster.svelte';
 
 	let { children } = $props();
 
@@ -24,8 +38,35 @@
 	};
 
 	const onChord = createChordHandler();
+	const captureKey =
+		typeof navigator !== 'undefined' && /Mac/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K';
+
+	let captureOpen = $state(false);
+	let searchOpen = $state(false);
+	let inboxCount = $state(0);
+
+	// The inbox badge reloads after any write.
+	$effect(() => {
+		void changes.version;
+		TaskCounts(localToday())
+			.then((c) => (inboxCount = c.inbox))
+			.catch(() => {}); // not running inside Tauri (tests, plain browser)
+	});
 
 	function onkeydown(event: KeyboardEvent) {
+		// Quick capture works from anywhere, even mid-typing (FR-01.1).
+		if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) {
+			event.preventDefault();
+			searchOpen = false;
+			captureOpen = true;
+			return;
+		}
+		if (captureOpen || searchOpen) return;
+		if (event.key === '/' && !isTyping(event.target)) {
+			event.preventDefault();
+			searchOpen = true;
+			return;
+		}
 		const href = onChord(event);
 		if (href) {
 			event.preventDefault();
@@ -57,6 +98,9 @@
 			.catch(() => {}); // not running inside Tauri (tests, plain browser)
 		return () => unlisten?.();
 	});
+
+	const navItem =
+		'flex h-9 items-center gap-2.5 rounded-md px-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
 </script>
 
 <svelte:window {onkeydown} />
@@ -64,9 +108,25 @@
 <div class="app flex h-screen overflow-hidden">
 	<nav
 		aria-label="Main"
-		class="flex w-48 shrink-0 flex-col gap-1 border-r border-sidebar-border bg-sidebar px-3 py-4"
+		class="flex w-52 shrink-0 flex-col gap-1 border-r border-sidebar-border bg-sidebar px-3 py-4"
 	>
-		<span class="px-2 pb-4 text-lg font-bold tracking-tight">Chitta</span>
+		<span class="px-2 pb-3 text-lg font-bold tracking-tight">Chitta</span>
+		<button
+			onclick={() => (captureOpen = true)}
+			class="{navItem} bg-primary text-primary-foreground shadow-xs hover:bg-primary/90"
+		>
+			<Plus class="size-4" />
+			Capture
+			<kbd class="ml-auto font-sans text-xs opacity-80">{captureKey}</kbd>
+		</button>
+		<button
+			onclick={() => (searchOpen = true)}
+			class="{navItem} mb-3 text-muted-foreground hover:bg-background/60 hover:text-foreground"
+		>
+			<SearchIcon class="size-4" />
+			Search
+			<kbd class="ml-auto font-sans text-xs">/</kbd>
+		</button>
 		{#each destinations as d (d.href)}
 			{@const Icon = icons[d.href]}
 			{@const active = isActive(d.href, page.url.pathname)}
@@ -74,13 +134,18 @@
 				href={resolve(d.href)}
 				aria-current={active ? 'page' : undefined}
 				title="g then {d.key}"
-				class="flex h-9 items-center gap-2.5 rounded-md px-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none
-					{active
+				class="{navItem} {active
 					? 'bg-background text-foreground shadow-xs'
 					: 'text-muted-foreground hover:bg-background/60 hover:text-foreground'}"
 			>
 				<Icon class="size-4" />
 				{d.label}
+				{#if d.href === '/tasks' && inboxCount > 0}
+					<span
+						class="ml-auto rounded-full bg-muted px-1.5 text-xs text-muted-foreground"
+						title="{inboxCount} in your inbox">{inboxCount}</span
+					>
+				{/if}
 			</a>
 		{/each}
 		{#if blocking.enabled && blocking.phase === 'ready'}
@@ -96,3 +161,7 @@
 		{@render children()}
 	</main>
 </div>
+
+<QuickCapture bind:open={captureOpen} />
+<SearchDialog bind:open={searchOpen} />
+<Toaster />

@@ -44,6 +44,11 @@ Chitta app (user privileges)                         Blocking helper (root / Loc
 - **Deletion:** syncable rows are tombstoned (`deleted_at`), not deleted.
 - **Background work** (timers, reminders) runs in Rust so it keeps going while the window is
   hidden. The window only hides on close; the app quits from the tray.
+- **Capture and search:** `Cmd/Ctrl+K` opens Quick Capture from anywhere (it saves to the inbox),
+  `/` opens search. Lists and badges reload after any write through the `changes` counter
+  (`lib/changes.svelte.ts`). Undoable actions show a toast with Undo (`lib/toast.svelte.ts`).
+- **Markdown** is rendered with `marked` and sanitised with DOMPurify (`lib/markdown.ts`), since
+  pasted text can carry HTML and the webview can call into the app.
 - **Navigation:** `g` then a key opens a destination (`g h` Home, `g f` Focus, `g t` Tasks,
   `g m` Memory, `g i` Insights, `g s` Settings). The tray can open a page by emitting a
   `navigate` event with the path.

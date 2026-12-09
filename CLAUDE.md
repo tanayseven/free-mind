@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-**Chitta** is a cross-platform desktop app being built into an "ADHD operating system" for focus, planning, memory and task management (`docs/PRD.md`, plan in `docs/ROADMAP.md`). Today it has the navigation shell, a local SQLite database, and optional distraction blocking.
+**Chitta** is a cross-platform desktop app being built into an "ADHD operating system" for focus, planning, memory and task management (`docs/PRD.md`, plan in `docs/ROADMAP.md`). Today it has quick capture and an inbox, tasks with next actions, projects and areas, Markdown notes, a daily journal, offline full-text search, export, and optional distraction blocking.
 
 **Key traits:** local-first, offline, zero data collection. Data lives in a SQLite file in the app data directory. Distraction blocking is opt-in: it edits the system hosts file through a privileged helper daemon, installed with a single admin prompt the first time the user turns blocking on.
 
@@ -23,7 +23,7 @@ Daemon (same binary with `--daemon`, root / LocalSystem)
     ↓ writes the hosts file (src-tauri/src/hosts.rs)
 ```
 
-- **Frontend**: SvelteKit built as a static SPA (`@sveltejs/adapter-static`), served inside the native webview. A sidebar layout (`routes/+layout.svelte`) with routes Home `/`, `/focus`, `/tasks`, `/memory`, `/insights` (placeholders until their phase), and `/settings` + `/settings/blocking`. `g` then a key (`h f t m i s`) jumps between them (`lib/navigation.ts`). App-wide state is in rune stores: `lib/blocking.svelte.ts` (helper phase, blocking state, website list, polling) and `lib/appearance.svelte.ts` (theme).
+- **Frontend**: SvelteKit built as a static SPA (`@sveltejs/adapter-static`), served inside the native webview. A sidebar layout (`routes/+layout.svelte`) with routes Home `/`, `/tasks` (inbox, views, projects; `?view=`, `?project=`, `?task=` select what's shown), `/memory` (notes and journal; `?note=`, `?tab=journal&date=`), `/focus` and `/insights` (placeholders until their phase), and `/settings` + `/settings/blocking`. Pages are prerendered, so state lives in query parameters rather than dynamic routes; `lib/navigate.ts` opens a page with a query. `g` then a key (`h f t m i s`) jumps between them (`lib/navigation.ts`), `Cmd/Ctrl+K` opens Quick Capture and `/` opens search. Writes bump `lib/changes.svelte.ts` so lists reload; undoable actions show a toast (`lib/toast.svelte.ts`). App-wide state is in rune stores: `lib/blocking.svelte.ts` (helper phase, blocking state, website list, polling) and `lib/appearance.svelte.ts` (theme).
 - **Rust backend** (`src-tauri/`): commands in `commands/` are thin and return `Result<T, String>`. `db/` holds the database (`Db::with`, migrations, repositories); `blocking.rs` decides what to block and whether blocking is on.
 - **Database** (`src-tauri/src/db/`): `chitta.db` in the app data dir (`~/Library/Application Support/tech.tanay.chitta/` on macOS). Migrations are `src-tauri/migrations/NNNN_*.sql`, tracked with `PRAGMA user_version`; never edit one that has shipped. Syncable tables carry `id` (ULID), `created_at`, `updated_at`, `deleted_at` (tombstone), `device_id`, `version`. See `docs/DATA_MODEL.md`.
 - **Tray** (`src-tauri/src/tray.rs`): status bar / system tray icon with a menu (blocking status, Start Blocking, Stop Blocking…, Open, Quit). Closing the window only hides it; the app keeps running until Quit. "Stop Blocking…" opens the blocking settings instead of stopping, so the unblock countdown can't be bypassed; so does Start Blocking while blocking is turned off. It opens a page by emitting a `navigate` event with the path.
@@ -83,6 +83,11 @@ Rust commands live in `src-tauri/src/commands/` and are registered in `src-tauri
 | `save_blocked_websites(websites)` | Replaces the saved list (updates, inserts, tombstones) in one transaction |
 | `load_settings` | `{ unblockWaiting, blockingEnabled }`; wait defaults to 30, blocking to on only if the daemon is installed |
 | `save_settings(settings)` | Saves both settings |
+| `capture`, `list_inbox`, `process_inbox_item(id, target)`, `unarchive_inbox_item` | Inbox: capture, list, sort into `task` / `note` / `project` / `archive`, undo archive |
+| `list_tasks(view, today)`, `list_project_tasks`, `task_counts(today)`, `get_task`, `create_task`, `update_task`, `set_task_status`, `defer_task`, `set_task_archived`, `delete_task`, `restore_task`, `task_history` | Tasks. `today` is the frontend's local date |
+| `list_projects`, `get_project`, `create_project`, `update_project`, `set_project_status`, `set_project_archived`, `list_areas`, `create_area`, `rename_area`, `archive_area` | Projects and areas |
+| `list_notes`, `get_note`, `create_note`, `update_note`, `delete_note`, `restore_note`, `get_journal`, `save_journal`, `list_journal`, `link_note`, `unlink_note`, `note_links`, `linked_notes` | Notes, journal, note ↔ task/project links |
+| `search(query, limit)`, `rebuild_search_index`, `export_data(dir)` | FTS5 search, index rebuild, Markdown + JSON export into a folder picked with `tauri-plugin-dialog` |
 | `set_status_icon(status)` | Swaps tray + window icon: `inactive` / `blocked` / `unblocking` / `unblocked` |
 | `environment` | `{ platform, arch }` (platform mapped to Go's GOOS names) |
 
@@ -219,8 +224,8 @@ Uninstalling the app through most package managers (MSIX, `pacman -R`, etc.) lea
 | File | Role |
 |------|------|
 | `src-tauri/src/lib.rs` | Tauri app setup: opens the database, tray, command registration |
-| `src-tauri/src/commands/` | Command handlers (`app`, `blocking`, `settings`) |
-| `src-tauri/src/db/` | SQLite: connection + migration runner (`mod.rs`), `settings`, `websites` |
+| `src-tauri/src/commands/` | Command handlers (`app`, `blocking`, `settings`, `inbox`, `tasks`, `projects`, `notes`, `data`) |
+| `src-tauri/src/db/` | SQLite: connection, migrations, `Db::write` transactions (`mod.rs`); repositories `settings`, `websites`, `inbox`, `tasks`, `projects`, `notes`, `search`, `export` |
 | `src-tauri/migrations/` | Numbered SQL migrations, embedded in the binary |
 | `src-tauri/src/blocking.rs` | Blocking on/off setting and the domains to block |
 | `src-tauri/src/main.rs` | Binary entry point → `daemon::run()` with `--daemon`, else `chitta_lib::run()` |
@@ -235,7 +240,12 @@ Uninstalling the app through most package managers (MSIX, `pacman -R`, etc.) lea
 | `src-tauri/capabilities/default.json` | Permissions for the main window |
 | `frontend/src/lib/api/` | Typed Tauri command bindings |
 | `frontend/src/routes/+layout.svelte` | Sidebar navigation, keyboard chords, theme, status icon, website autosave |
-| `frontend/src/routes/+page.svelte` | Home (blocking summary for now) |
+| `frontend/src/routes/+page.svelte` | Home: today / inbox counts, blocking status |
+| `frontend/src/routes/tasks/+page.svelte` | Inbox, Today / Upcoming / Backlog / Done / Archived, projects and areas, task detail panel |
+| `frontend/src/routes/memory/+page.svelte` | Notes (Markdown editor + preview, links) and journal |
+| `frontend/src/lib/components/shell/` | Quick Capture, search dialog, toasts |
+| `frontend/src/lib/components/tasks/`, `memory/` | Task row and detail, inbox list; note editor, journal, link picker |
+| `frontend/src/lib/dates.ts` | Local dates and plain-language due labels |
 | `frontend/src/routes/settings/` | General (theme, About) and `blocking/` (on/off, setup, modes, websites, unblock wait) |
 | `frontend/src/lib/blocking.svelte.ts` | App-wide blocking store |
 | `frontend/src/lib/navigation.ts` | Destinations and `g`-chord shortcuts |

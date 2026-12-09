@@ -9,12 +9,13 @@ mod tray;
 
 use tauri::Manager;
 
-use commands::{app, blocking as block, settings};
+use commands::{app, blocking as block, data, inbox, notes, projects, settings, tasks};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
@@ -44,6 +45,48 @@ pub fn run() {
             settings::save_settings,
             app::set_status_icon,
             app::environment,
+            inbox::capture,
+            inbox::list_inbox,
+            inbox::process_inbox_item,
+            inbox::unarchive_inbox_item,
+            tasks::list_tasks,
+            tasks::list_project_tasks,
+            tasks::task_counts,
+            tasks::get_task,
+            tasks::create_task,
+            tasks::update_task,
+            tasks::set_task_status,
+            tasks::defer_task,
+            tasks::set_task_archived,
+            tasks::delete_task,
+            tasks::restore_task,
+            tasks::task_history,
+            projects::list_projects,
+            projects::get_project,
+            projects::create_project,
+            projects::update_project,
+            projects::set_project_status,
+            projects::set_project_archived,
+            projects::list_areas,
+            projects::create_area,
+            projects::rename_area,
+            projects::archive_area,
+            notes::list_notes,
+            notes::get_note,
+            notes::create_note,
+            notes::update_note,
+            notes::delete_note,
+            notes::restore_note,
+            notes::get_journal,
+            notes::save_journal,
+            notes::list_journal,
+            notes::link_note,
+            notes::unlink_note,
+            notes::note_links,
+            notes::linked_notes,
+            data::search,
+            data::rebuild_search_index,
+            data::export_data,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")

@@ -53,3 +53,13 @@ export function createChordHandler(now: () => number = Date.now) {
 		return null;
 	};
 }
+
+/** Query parameters for `navigate`; `null` removes one. */
+export type Query = Record<string, string | null>;
+
+/** `path` plus a query string built from `query`, skipping nulls. */
+export function withQuery(path: string, query: Query): string {
+	const entries = Object.entries(query).filter((e): e is [string, string] => e[1] !== null);
+	const search = new URLSearchParams(entries).toString();
+	return search ? `${path}?${search}` : path;
+}

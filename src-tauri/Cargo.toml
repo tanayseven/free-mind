@@ -26,6 +26,7 @@ interprocess = "2"
 rusqlite = { version = "0.43", features = ["bundled"] }
 ulid = "3"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+tauri-plugin-dialog = "2"
 
 [target."cfg(unix)".dependencies]
 libc = "0.2.190"

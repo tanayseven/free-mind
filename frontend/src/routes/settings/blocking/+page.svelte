@@ -15,7 +15,7 @@
 	import PomodoroMode from '$lib/components/modes/PomodoroMode.svelte';
 	import WebsitesTab from '$lib/components/WebsitesTab.svelte';
 	import UnblockWaitSetting from '$lib/components/UnblockWaitSetting.svelte';
-	import BlockingSummary from '$lib/components/BlockingSummary.svelte';
+	import BlockingSummary from '$lib/components/shell/BlockingSummary.svelte';
 
 	const modes = [
 		{ value: 'free', label: 'Free', icon: InfinityIcon },

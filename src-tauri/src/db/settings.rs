@@ -59,7 +59,7 @@ mod tests {
             assert_eq!(get::<u32>(c, "wait")?, None);
             set(c, "wait", &10u32, "t")?;
             assert_eq!(get::<u32>(c, "wait")?, Some(10));
-            Ok(())
+            Ok::<_, rusqlite::Error>(())
         })
         .unwrap();
     }

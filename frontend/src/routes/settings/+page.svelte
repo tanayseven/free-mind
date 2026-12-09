@@ -3,6 +3,7 @@
 	import type { ThemePreference } from '$lib/theme';
 	import { appearance } from '$lib/appearance.svelte';
 	import About from '$lib/components/About.svelte';
+	import DataSettings from '$lib/components/DataSettings.svelte';
 
 	const themes: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
 		{ value: 'system', label: 'System', icon: Monitor },
@@ -41,6 +42,8 @@
 			{/each}
 		</div>
 	</section>
+
+	<DataSettings />
 
 	<section class="flex flex-col gap-2">
 		<h2 class="text-sm font-semibold">About</h2>

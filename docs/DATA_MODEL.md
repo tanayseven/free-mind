@@ -22,7 +22,13 @@ that a newer one has migrated.
 
 - **Device-local tables** (like `settings`) don't need them.
 
-## Tables (schema version 1)
+## Tables
+
+Schema version 2. Migration 1 added `settings` and `blocked_websites`; migration 2 added
+everything else.
+
+Dates without a time (due, deferred, journal) are local calendar days, `YYYY-MM-DD`; the frontend
+sends "today" so views follow the user's own calendar.
 
 ### `settings`
 
@@ -49,3 +55,65 @@ when blocking). Syncable columns, plus:
 
 Saving the list (`save_blocked_websites`) updates changed rows, inserts new ones and tombstones
 missing ones in one transaction. Unchanged rows keep their version.
+
+### `inbox_items`
+
+Captures waiting to be sorted (FR-01.x). `kind` is `task`, `note`, `idea`, `question` or
+`reminder`; only `title` is required. `origin_device_id` records where it was captured.
+Processing sets `processed_at`, `processed_into_type` (`task`, `note`, `project`, `archive`) and
+`processed_into_id`; the item then leaves the inbox. Archived items can be put back.
+
+### `tasks`
+
+| Column | Meaning |
+|--------|---------|
+| `title` | required |
+| `next_action` | the smallest concrete next step, shown prominently |
+| `status` | `todo`, `doing`, `waiting`, `done` (`completed_at` set while done) |
+| `priority`, `energy_level` | `low` / `medium` / `high`, optional |
+| `interest_level` | 1–5, optional |
+| `estimated_minutes` | optional |
+| `project_id` | optional |
+| `due_date`, `deferred_until` | local dates, optional |
+| `archived_at` | archived tasks leave every view except Archived, and stay searchable |
+| `origin_device_id` | where it was created |
+
+Views (`db/tasks.rs`), for open, unarchived tasks:
+
+- **Today:** doing, due today or earlier, or deferred until today or earlier
+- **Upcoming:** due or deferred to a later day (and not in Today)
+- **Backlog:** everything else
+- **Done** and **Archived** list the rest. Nothing is marked as failed; past due dates show as
+  "was due …" in the calm `attention` colour.
+
+### `task_events`
+
+Append-only task history: `created`, `edited` (with the changed fields, and the previous next
+action when it changed), `status`, `deferred`, `archived`, `unarchived`, `deleted`, `restored`.
+
+### `projects`, `areas`
+
+Projects have `name`, `description`, `status` (`active` / `done`), `archived_at` and an optional
+`area_id`. Archiving an area keeps its projects and clears their area.
+
+### `notes`
+
+`kind` is `note` or `journal`. Notes have `title` and `body_md` (Markdown). Journal entries have
+`journal_date`, one per day (unique index).
+
+### `links`
+
+From a note to a task or project (`from_type` is always `note` for now). Tombstoned on unlink.
+
+### `change_log`
+
+One row per insert, update or tombstone of a syncable row (`entity`, `entity_id`, `op`, `version`,
+`at`), written by triggers in the same transaction. `synced_at` stays empty until sync exists.
+
+### `search_index`
+
+FTS5 table (`unicode61`, diacritics removed) over tasks (title, next action, description),
+projects, notes, journal entries and unsorted inbox items. Triggers keep it current; it holds
+nothing that isn't in the source tables, so Settings → Your data → Rebuild search index
+(`search::rebuild`) can recreate it. Queries match every word as a prefix, with FTS5 syntax
+taken literally.

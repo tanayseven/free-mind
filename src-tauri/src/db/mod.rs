@@ -4,17 +4,68 @@
 //! numbered SQL files under `migrations/`, applied in order and tracked with
 //! `PRAGMA user_version`.
 
+pub mod export;
+pub mod inbox;
+pub mod notes;
+pub mod projects;
+pub mod search;
 pub mod settings;
+pub mod tasks;
 pub mod websites;
 
+use std::fmt;
 use std::path::Path;
 use std::sync::Mutex;
 
 use chrono::{SecondsFormat, Utc};
-use rusqlite::Connection;
+use rusqlite::{Connection, Transaction};
 
 /// Every migration, in order. Never edit one that has shipped; add a new file.
-const MIGRATIONS: &[&str] = &[include_str!("../../migrations/0001_init.sql")];
+const MIGRATIONS: &[&str] = &[
+    include_str!("../../migrations/0001_init.sql"),
+    include_str!("../../migrations/0002_external_brain.sql"),
+];
+
+/// Errors from repository functions.
+#[derive(Debug)]
+pub enum Error {
+    Sql(rusqlite::Error),
+    /// Input the user can fix, with a message to show them.
+    Invalid(String),
+    NotFound,
+}
+
+impl From<rusqlite::Error> for Error {
+    fn from(e: rusqlite::Error) -> Self {
+        match e {
+            rusqlite::Error::QueryReturnedNoRows => Error::NotFound,
+            e => Error::Sql(e),
+        }
+    }
+}
+
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Error::Sql(e) => write!(f, "Database error: {e}"),
+            Error::Invalid(message) => f.write_str(message),
+            Error::NotFound => f.write_str("That item no longer exists"),
+        }
+    }
+}
+
+pub type Result<T> = std::result::Result<T, Error>;
+
+/// Who is writing and when: recorded on every row a write touches.
+pub struct Stamp {
+    pub device_id: String,
+    pub now: String,
+}
+
+/// A new ULID, as stored in `id` columns.
+pub fn new_id() -> String {
+    ulid::Ulid::generate().to_string()
+}
 
 pub const FILE_NAME: &str = "chitta.db";
 
@@ -49,12 +100,29 @@ impl Db {
 
     /// Runs `f` with the connection. Callers wanting several writes to succeed
     /// or fail together open a transaction inside `f`.
-    pub fn with<T>(
+    pub fn with<T, E: fmt::Display>(
         &self,
-        f: impl FnOnce(&mut Connection) -> rusqlite::Result<T>,
-    ) -> Result<T, String> {
+        f: impl FnOnce(&mut Connection) -> std::result::Result<T, E>,
+    ) -> std::result::Result<T, String> {
         let mut conn = self.conn.lock().map_err(|e| e.to_string())?;
         f(&mut conn).map_err(|e| e.to_string())
+    }
+
+    /// Runs `f` in a transaction, committed only if it succeeds.
+    pub fn write<T>(
+        &self,
+        f: impl FnOnce(&Transaction, &Stamp) -> Result<T>,
+    ) -> std::result::Result<T, String> {
+        let stamp = Stamp {
+            device_id: self.device_id.clone(),
+            now: now(),
+        };
+        self.with(|c| {
+            let tx = c.transaction()?;
+            let value = f(&tx, &stamp)?;
+            tx.commit()?;
+            Ok::<_, Error>(value)
+        })
     }
 
     pub fn device_id(&self) -> &str {
@@ -125,6 +193,42 @@ mod tests {
         );
         drop(second);
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    /// A database as the first release left it: schema 1 with a website list.
+    fn version_1_database() -> Connection {
+        let conn = Connection::open_in_memory().unwrap();
+        conn.execute_batch(MIGRATIONS[0]).unwrap();
+        conn.pragma_update(None, "user_version", 1i64).unwrap();
+        conn.execute_batch(
+            "INSERT INTO settings VALUES ('device_id', '\"OLD\"', 't'), ('websites_seeded', 'true', 't');
+             INSERT INTO blocked_websites (id, domain, category, enabled, position, created_at, updated_at, device_id)
+             VALUES ('w1', 'example.com', 'Other', 1, 0, 't', 't', 'OLD');",
+        )
+        .unwrap();
+        conn
+    }
+
+    #[test]
+    fn upgrades_a_version_1_database_keeping_its_data() {
+        let db = Db::init(version_1_database()).unwrap();
+        assert_eq!(user_version(&db), MIGRATIONS.len());
+        assert_eq!(db.device_id(), "OLD");
+        let sites = db.with(|c| websites::list(c)).unwrap();
+        assert_eq!(sites.len(), 1);
+        assert_eq!(sites[0].domain, "example.com");
+        // The new tables work on the upgraded database.
+        db.write(|tx, s| {
+            tasks::create(
+                tx,
+                &tasks::TaskInput {
+                    title: "after upgrade".into(),
+                    ..Default::default()
+                },
+                s,
+            )
+        })
+        .unwrap();
     }
 
     #[test]

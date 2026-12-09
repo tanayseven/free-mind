@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createChordHandler, isActive } from './navigation';
+import { createChordHandler, isActive, withQuery } from './navigation';
 
 const key = (k: string, extra: Partial<KeyboardEvent> = {}) => ({
 	key: k,
@@ -53,5 +53,12 @@ describe('isActive', () => {
 	it('matches a section and its sub-pages', () => {
 		expect(isActive('/settings', '/settings/blocking')).toBe(true);
 		expect(isActive('/settings', '/settingsx')).toBe(false);
+	});
+});
+
+describe('withQuery', () => {
+	it('adds non-null parameters', () => {
+		expect(withQuery('/tasks', { view: 'today', task: null })).toBe('/tasks?view=today');
+		expect(withQuery('/tasks', {})).toBe('/tasks');
 	});
 });
