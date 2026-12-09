@@ -2,9 +2,11 @@
 
 ## Project Overview
 
-**Chitta** is a cross-platform desktop app that blocks distracting websites and helps users stay focused.
+**Chitta** is a cross-platform desktop app being built into an "ADHD operating system" for focus, planning, memory and task management (`docs/PRD.md`, plan in `docs/ROADMAP.md`). Today it has the navigation shell, a local SQLite database, and optional distraction blocking.
 
-**Key traits:** offline-only, zero data collection. Websites are blocked by editing the system hosts file through a privileged helper daemon, installed once with a single admin prompt. Website list and settings persistence are still in-memory stubs.
+**Key traits:** local-first, offline, zero data collection. Data lives in a SQLite file in the app data directory. Distraction blocking is opt-in: it edits the system hosts file through a privileged helper daemon, installed with a single admin prompt the first time the user turns blocking on.
+
+Deeper docs: `docs/ARCHITECTURE.md`, `docs/DATA_MODEL.md`, `docs/ADR/`, `docs/COLORS.md` (colour tokens and the no-shame usage rules).
 
 ---
 
@@ -12,22 +14,24 @@
 
 ```
 Frontend (SvelteKit / TypeScript / Tailwind)
-    ↓ Tauri `invoke` (frontend/src/lib/api.ts)
+    ↓ Tauri `invoke` (frontend/src/lib/api/)
 src-tauri (Rust, user privileges)
-    ↓ #[tauri::command] handlers (src-tauri/src/lib.rs)
-    ↓ JSON lines over a local socket (src-tauri/src/ipc.rs)
+    ↓ #[tauri::command] handlers (src-tauri/src/commands/)
+    ├─ SQLite in the app data dir (src-tauri/src/db/)
+    ↓ JSON lines over a local socket (src-tauri/src/ipc.rs), blocking only
 Daemon (same binary with `--daemon`, root / LocalSystem)
     ↓ writes the hosts file (src-tauri/src/hosts.rs)
 ```
 
-- **Frontend**: SvelteKit built as a static SPA (`@sveltejs/adapter-static`), served inside the native webview.
-- **Rust backend** (`src-tauri/`): exposes commands via `#[tauri::command]`. Blocking commands forward to the daemon. Website list and settings are kept in memory only.
-- **Tray** (`src-tauri/src/tray.rs`): status bar / system tray icon with a menu (blocking status, Start Blocking, Stop Blocking…, Open, Quit). Closing the window only hides it; the app keeps running until Quit. "Stop Blocking…" opens the window instead of stopping, so the unblock countdown can't be bypassed.
+- **Frontend**: SvelteKit built as a static SPA (`@sveltejs/adapter-static`), served inside the native webview. A sidebar layout (`routes/+layout.svelte`) with routes Home `/`, `/focus`, `/tasks`, `/memory`, `/insights` (placeholders until their phase), and `/settings` + `/settings/blocking`. `g` then a key (`h f t m i s`) jumps between them (`lib/navigation.ts`). App-wide state is in rune stores: `lib/blocking.svelte.ts` (helper phase, blocking state, website list, polling) and `lib/appearance.svelte.ts` (theme).
+- **Rust backend** (`src-tauri/`): commands in `commands/` are thin and return `Result<T, String>`. `db/` holds the database (`Db::with`, migrations, repositories); `blocking.rs` decides what to block and whether blocking is on.
+- **Database** (`src-tauri/src/db/`): `chitta.db` in the app data dir (`~/Library/Application Support/tech.tanay.chitta/` on macOS). Migrations are `src-tauri/migrations/NNNN_*.sql`, tracked with `PRAGMA user_version`; never edit one that has shipped. Syncable tables carry `id` (ULID), `created_at`, `updated_at`, `deleted_at` (tombstone), `device_id`, `version`. See `docs/DATA_MODEL.md`.
+- **Tray** (`src-tauri/src/tray.rs`): status bar / system tray icon with a menu (blocking status, Start Blocking, Stop Blocking…, Open, Quit). Closing the window only hides it; the app keeps running until Quit. "Stop Blocking…" opens the blocking settings instead of stopping, so the unblock countdown can't be bypassed; so does Start Blocking while blocking is turned off. It opens a page by emitting a `navigate` event with the path.
 - **Daemon** (`src-tauri/src/daemon.rs`): the app binary started with `--daemon` by launchd (macOS), systemd (Linux) or the Windows service manager. It is the only thing that writes the hosts file, and it re-validates every domain.
 
 ### Daemon install
 
-`install::install()` (`src-tauri/src/install.rs`) copies the running executable to an admin-only location and registers it as a boot-time service, behind one elevation prompt (`osascript` / `pkexec` / UAC). On startup, `connect_to_daemon` byte-compares the installed copy with the running exe. A mismatch (app update or dev rebuild) makes the frontend reinstall it, which shows the prompt again.
+`install::install()` (`src-tauri/src/install.rs`) copies the running executable to an admin-only location and registers it as a boot-time service, behind one elevation prompt (`osascript` / `pkexec` / UAC). When blocking is on, `connect_to_daemon` byte-compares the installed copy with the running exe. A mismatch (app update or dev rebuild) makes the frontend reinstall it, which shows the prompt again.
 
 - **AppImage:** the daemon is a copy of the AppImage itself (`$APPIMAGE`), not the inner binary, which needs the bundled libraries. Every service definition sets `APPIMAGE_EXTRACT_AND_RUN=1` so it runs as root without FUSE.
 - **Linux init system:** the elevated script detects what is running: systemd (`/run/systemd/system`), else OpenRC (`openrc-run`), else runit (`/etc/sv` + `/var/service`), else Slackware rc (`/etc/rc.d/rc.M`).
@@ -63,23 +67,22 @@ Stop-Service ChittaDaemon; sc.exe delete ChittaDaemon; Remove-Item "C:\Program F
 
 ### Frontend ↔ Rust bindings
 
-`frontend/src/lib/api.ts` wraps each Tauri command with a typed function (e.g. `CheckBlocking()` → `invoke('check_blocking')`). This replaced the old auto-generated Wails bindings. External links are opened with `@tauri-apps/plugin-opener` (`BrowserOpenURL`).
+`frontend/src/lib/api/` wraps each Tauri command with a typed function (e.g. `CheckBlocking()` → `invoke('check_blocking')`), one file per area, re-exported from `$lib/api`. A command's `Err` arrives as a rejected promise. External links are opened with `@tauri-apps/plugin-opener` (`BrowserOpenURL`).
 
-Rust commands live in `src-tauri/src/lib.rs`:
+Rust commands live in `src-tauri/src/commands/` and are registered in `src-tauri/src/lib.rs`:
 
 | Command | Behaviour |
 |---------|-----------|
-| `connect_to_daemon` | Pings the daemon; `""` = connected, `"Error: …"` = not installed / outdated / unreachable |
+| `connect_to_daemon` | Pings the daemon; errors when it is not installed / outdated / unreachable |
 | `check_blocking` | Reads the hosts file for the Chitta block (no IPC; polled every 100ms) |
 | `check_daemon_installed` | Whether the daemon binary exists at its install path |
 | `install_and_start_daemon` | One-time elevated install; waits for the daemon to answer |
-| `send_block_list(list)` | Validates and stores comma-separated domains in memory, adding `www.` variants |
-| `start_blocking` | Sends the stored list to the daemon |
-| `stop_blocking` | Asks the daemon to remove the block; `""` on success |
-| `load_blocked_websites` | In-memory list, seeded with social / news / video defaults, one row per site (stub) |
-| `save_blocked_websites(json)` | Stores the list in memory (stub) |
-| `load_settings` | `{ unblockWaiting }`, default 30, kept in memory (stub) |
-| `save_settings(settings)` | Stores settings in memory (stub) |
+| `start_blocking` | Sends the enabled sites from the saved list (plus `www.` variants) to the daemon |
+| `stop_blocking` | Asks the daemon to remove the block |
+| `load_blocked_websites` | Saved list, one row per site; seeded once with social / news / video defaults |
+| `save_blocked_websites(websites)` | Replaces the saved list (updates, inserts, tombstones) in one transaction |
+| `load_settings` | `{ unblockWaiting, blockingEnabled }`; wait defaults to 30, blocking to on only if the daemon is installed |
+| `save_settings(settings)` | Saves both settings |
 | `set_status_icon(status)` | Swaps tray + window icon: `inactive` / `blocked` / `unblocking` / `unblocked` |
 | `environment` | `{ platform, arch }` (platform mapped to Go's GOOS names) |
 
@@ -215,7 +218,11 @@ Uninstalling the app through most package managers (MSIX, `pacman -R`, etc.) lea
 
 | File | Role |
 |------|------|
-| `src-tauri/src/lib.rs` | Tauri app setup + command handlers |
+| `src-tauri/src/lib.rs` | Tauri app setup: opens the database, tray, command registration |
+| `src-tauri/src/commands/` | Command handlers (`app`, `blocking`, `settings`) |
+| `src-tauri/src/db/` | SQLite: connection + migration runner (`mod.rs`), `settings`, `websites` |
+| `src-tauri/migrations/` | Numbered SQL migrations, embedded in the binary |
+| `src-tauri/src/blocking.rs` | Blocking on/off setting and the domains to block |
 | `src-tauri/src/main.rs` | Binary entry point → `daemon::run()` with `--daemon`, else `chitta_lib::run()` |
 | `src-tauri/src/daemon.rs` | Privileged daemon: socket server + Windows service glue |
 | `src-tauri/src/ipc.rs` | App ↔ daemon message types and client |
@@ -226,10 +233,13 @@ Uninstalling the app through most package managers (MSIX, `pacman -R`, etc.) lea
 | `src-tauri/Cargo.toml` | Rust crate + Tauri dependencies |
 | `src-tauri/tauri.conf.json` | Tauri config (window, bundle, build hooks) |
 | `src-tauri/capabilities/default.json` | Permissions for the main window |
-| `frontend/src/lib/api.ts` | Typed Tauri command bindings |
-| `frontend/src/routes/+page.svelte` | Main UI (tabs: Home with mode picker / Websites / Settings) |
+| `frontend/src/lib/api/` | Typed Tauri command bindings |
+| `frontend/src/routes/+layout.svelte` | Sidebar navigation, keyboard chords, theme, status icon, website autosave |
+| `frontend/src/routes/+page.svelte` | Home (blocking summary for now) |
+| `frontend/src/routes/settings/` | General (theme, About) and `blocking/` (on/off, setup, modes, websites, unblock wait) |
+| `frontend/src/lib/blocking.svelte.ts` | App-wide blocking store |
+| `frontend/src/lib/navigation.ts` | Destinations and `g`-chord shortcuts |
 | `frontend/src/lib/components/WebsitesTab.svelte` | Website list grouped by category (one row per site; `www.` is added when blocking) |
-| `frontend/src/lib/components/SettingsTab.svelte` | Theme (System / Light / Dark), unblock wait, About |
 | `frontend/src/lib/domains.ts` | Domain normalization and bulk-paste parsing |
 | `frontend/src/routes/+layout.ts` | SPA config (`ssr = false`, `prerender = true`) |
 | `frontend/svelte.config.js` | `adapter-static` with SPA fallback |
@@ -241,7 +251,8 @@ Uninstalling the app through most package managers (MSIX, `pacman -R`, etc.) lea
 | `packaging/*/` | One directory per format; `{{PLACEHOLDER}}` values are filled in by the release workflow |
 | `scripts/generate-manifests.sh` | Fills the package-manager templates with the release's checksums |
 | `flake.nix`, `packaging/nix/` | Nix package and NixOS module (`services.chitta`) |
-| `data/default-blocklist.json` | Default categorized block list (data, not yet wired up) |
+| `data/default-blocklist.json` | Larger categorized block list (not used; the seeded defaults are in `src-tauri/src/db/websites.rs`) |
+| `docs/` | `PRD.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `DATA_MODEL.md`, `ADR/`, `COLORS.md` |
 
 ---
 
@@ -249,13 +260,11 @@ Uninstalling the app through most package managers (MSIX, `pacman -R`, etc.) lea
 
 The plan for turning the blocker into the full Chitta product (tasks, focus sessions, resume cards, Android, sync) is in `docs/ROADMAP.md`.
 
-- Persist the website list and settings to disk
 - Test the daemon install on Linux and Windows
 - Sign the MSIX (or publish via the Microsoft Store) and check the daemon install works from the packaged app
 - Test the daemon install end to end on AppImage, Snap, Alpine (OpenRC), Void (runit), Slackware, FreeBSD and NixOS, and the macOS `.pkg`
 - Slackware 15.0's glibc (2.33) is older than Ubuntu 22.04's (2.35), so the `.txz` only runs on Slackware -current
 - Submit the package manifests (Homebrew tap, winget, Scoop bucket, Chocolatey, AUR, Snap Store, …)
-- Focus timer feature (Pomodoro, Countdown, Stopwatch, Schedule)
 - Comprehensive cross-platform testing
 
 ---

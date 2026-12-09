@@ -134,7 +134,7 @@ version     INTEGER NOT NULL DEFAULT 1
 | `links` | `from_type`, `from_id`, `to_type`, `to_id` | note ↔ task/project (FR-07.3) |
 | `reminders` | `target_type`, `target_id`, `fire_at`, `category`, `delivered_at`, `dismissed_at` | FR-08.x |
 | `settings` | `key`, `value_json` | replaces the in-memory settings stub |
-| `blocked_websites` | `domain`, `category`, `enabled` | replaces the in-memory list stub; seeded from `data/default-blocklist.json` |
+| `blocked_websites` | `domain`, `category`, `enabled`, `position` | replaces the in-memory list stub; seeded once with the existing social / news / video defaults |
 | `change_log` | `entity`, `entity_id`, `op`, `version`, `at`, `synced_at` | written by repositories in the same transaction; unused until Phase 4 |
 | `search_index` | FTS5 virtual table over tasks, notes, contexts, journal, projects | rebuildable (PRD §11.3) |
 
@@ -153,28 +153,38 @@ Android app (Phase 3) uses the same check.
 The order matters more than the dates. Each phase ends with something usable every day, and with
 CLAUDE.md updated (commands table, key files, outstanding TODOs).
 
-### Phase 0 — Foundation (≈ 1 week)
+### Phase 0 — Foundation (≈ 1 week) — ✅ done
+
+Built as planned, with three changes:
+
+- `0001_init.sql` creates only the tables Phase 0 uses (`settings`, `blocked_websites`). Each phase
+  adds its own tables in a new migration, so the schema follows real use (see DATA_MODEL.md).
+  `change_log` arrives with the first syncable entity in Phase 1.
+- No `Clock` trait yet: repository functions take `now` as an argument, which gives tests the same
+  control. The focus state machine (Phase 2) introduces a clock.
+- The defaults stay the existing curated list. `data/default-blocklist.json` blocks messaging apps
+  (WhatsApp, Signal, Telegram) by default, which is a product decision to make separately.
 
 Goal: the app launches as Chitta with real persistence and the new navigation shell. Blocking still works.
 
 1. **Rename to Chitta** ✅ (done: identifiers, bundle ID `tech.tanay.chitta`, daemon paths, packaging,
    CI, docs. The hosts file code still removes blocks written with the old `Free Mind` markers.)
-2. **Docs:** add `docs/PRD.md` (the requirements doc as Markdown), `docs/ARCHITECTURE.md`,
+2. **Docs:** ✅ add `docs/PRD.md` (the requirements doc as Markdown), `docs/ARCHITECTURE.md`,
    `docs/DATA_MODEL.md`, and `docs/ADR/0001-tauri-not-wails.md`, `0002-sqlite-rusqlite.md`,
    `0003-ulid-ids-and-tombstones.md`, `0004-blocking-is-optional.md`.
-3. **SQLite layer:** `db/` module with connection setup (WAL, foreign keys on), migration runner,
+3. **SQLite layer:** ✅ `db/` module with connection setup (WAL, foreign keys on), migration runner,
    `0001_init.sql` with every table above, repository traits, and a `Clock` trait.
-4. **Device ID:** generate a ULID on first run and store it in `settings`.
-5. **Replace stubs:** `load/save_settings` and `load/save_blocked_websites` read and write SQLite.
+4. **Device ID:** ✅ generate a ULID on first run and store it in `settings`.
+5. **Replace stubs:** ✅ `load/save_settings` and `load/save_blocked_websites` read and write SQLite.
    Closes the "persist the website list and settings" TODO.
-6. **Command conventions:** `Result<T, String>` everywhere, `commands/` module split,
+6. **Command conventions:** ✅ `Result<T, String>` everywhere, `commands/` module split,
    `frontend/src/lib/api/` split per service.
-7. **Navigation shell:** routes `/` (Home), `/focus`, `/tasks`, `/memory`, `/insights`, `/settings`
+7. **Navigation shell:** ✅ routes `/` (Home), `/focus`, `/tasks`, `/memory`, `/insights`, `/settings`
    with a keyboard-navigable sidebar (`g h`, `g f`, `g t`, … and visible focus rings). Move the current
    Websites tab and block modes into Settings → Distraction blocking, off by default.
-8. **Design tokens:** extend `docs/COLORS.md` with calm, non-red status colors (no "failure red" for
+8. **Design tokens:** ✅ extend `docs/COLORS.md` with calm, non-red status colors (no "failure red" for
    overdue or unfinished; PRD §7.2), type scale, and a reduced-motion preference.
-9. **Daemon only on demand:** don't run `connect_to_daemon` and install at startup; run them when
+9. **Daemon only on demand:** ✅ don't run `connect_to_daemon` and install at startup; run them when
    blocking is first turned on.
 
 Done when: app restarts keep settings and the block list; migrations test passes; all existing

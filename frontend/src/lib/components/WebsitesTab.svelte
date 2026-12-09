@@ -5,13 +5,7 @@
 	import InfoIcon from '@lucide/svelte/icons/info';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { normalizeDomain, parseDomainList } from '$lib/domains';
-
-	export type WebsiteEntry = {
-		id: string;
-		domain: string;
-		category: string;
-		enabled: boolean;
-	};
+	import type { WebsiteEntry } from '$lib/api';
 
 	let {
 		websites = $bindable<WebsiteEntry[]>([]),

@@ -10,10 +10,14 @@ use serde::Deserialize;
 use tauri::image::Image;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::TrayIconBuilder;
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 
-use crate::hosts;
+use crate::db::Db;
 use crate::ipc::{self, Request};
+use crate::{blocking, hosts};
+
+/// Frontend route for blocking settings, opened when the tray can't block.
+const BLOCKING_ROUTE: &str = "/settings/blocking";
 
 const TRAY_ID: &str = "main";
 const MENU_TOGGLE: &str = "toggle";
@@ -119,21 +123,31 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
 /// unblock countdown can't be skipped from the tray.
 fn toggle_blocking(app: &AppHandle) {
     if hosts::is_blocking() {
-        show_main_window(app);
+        show_blocking_settings(app);
         return;
     }
     let app = app.clone();
     // Off the main thread: the daemon round trip shouldn't stall the menu.
     thread::spawn(move || {
-        let request = Request::Block {
-            domains: crate::enabled_domains(),
-        };
-        if let Err(e) = ipc::send(&request) {
+        let db = app.state::<Db>();
+        // Turning blocking on (and the admin prompt) happens in the window.
+        if !blocking::is_enabled(&db).unwrap_or(false) {
+            show_blocking_settings(&app);
+            return;
+        }
+        let result = blocking::enabled_domains(&db)
+            .and_then(|domains| ipc::send(&Request::Block { domains }));
+        if let Err(e) = result {
             eprintln!("tray: failed to start blocking: {e}");
             // Most likely the daemon isn't installed; the window handles that.
-            show_main_window(&app);
+            show_blocking_settings(&app);
         }
     });
+}
+
+fn show_blocking_settings(app: &AppHandle) {
+    show_main_window(app);
+    let _ = app.emit("navigate", BLOCKING_ROUTE);
 }
 
 pub fn show_main_window(app: &AppHandle) {

@@ -24,6 +24,8 @@
 	--accent: #c9785a;
 	--accent-foreground: #faf7f2;
 	--destructive: #e24b4a;
+	/* Needs a look (overdue, carried over). Never red: see docs/COLORS.md. */
+	--attention: #a87a2e;
 	--border: rgba(61, 107, 94, 0.2);
 	--input: rgba(61, 107, 94, 0.15);
 	--ring: #3d6b5e;
@@ -59,6 +61,7 @@
 	--accent: #a8b3ff;
 	--accent-foreground: #0f1117;
 	--destructive: #e24b4a;
+	--attention: #e0b25c;
 	--border: rgba(108, 122, 224, 0.2);
 	--input: rgba(108, 122, 224, 0.15);
 	--ring: #6c7ae0;
@@ -97,6 +100,7 @@
 	--color-accent: var(--accent);
 	--color-accent-foreground: var(--accent-foreground);
 	--color-destructive: var(--destructive);
+	--color-attention: var(--attention);
 	--color-border: var(--border);
 	--color-input: var(--input);
 	--color-ring: var(--ring);
@@ -133,5 +137,17 @@
 	[type='submit'],
 	[type='reset'] {
 		cursor: pointer;
+	}
+}
+
+/* Honour the OS "reduce motion" setting everywhere (PRD §7.2). */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	::before,
+	::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
 	}
 }
