@@ -24,6 +24,10 @@ export interface Preferences {
 	reflectionPrompt: boolean;
 	/** Local time, HH:MM, after which the reflection is offered. */
 	reflectionAfter: string;
+	/** A nudge back to today's open tasks after a stretch with no progress and no focus. */
+	nudge: boolean;
+	/** How long that stretch is, in minutes. */
+	nudgeAfterMinutes: number;
 }
 
 export function LoadPreferences(): Promise<Preferences> {

@@ -334,6 +334,8 @@ export async function LoadPreferences(): Promise<Preferences> {
 		notifyReminders: true,
 		notifyDue: true,
 		reflectionPrompt: true,
-		reflectionAfter: '17:00'
+		reflectionAfter: '17:00',
+		nudge: true,
+		nudgeAfterMinutes: 5
 	};
 }

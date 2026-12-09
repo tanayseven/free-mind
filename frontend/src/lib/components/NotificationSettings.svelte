@@ -20,6 +20,11 @@
 			hint: 'One note around 9:00, only on days something is due.'
 		},
 		{
+			key: 'nudge',
+			label: 'When I drift off',
+			hint: 'A nudge back to today’s open tasks, saying how many are left, when nothing has moved for a while.'
+		},
+		{
 			key: 'reflectionPrompt',
 			label: 'End-of-day reflection',
 			hint: 'A short, skippable question on Home on days you planned.'
@@ -86,18 +91,40 @@
 					<span class="text-xs text-muted-foreground">{t.hint}</span>
 				</span>
 			</label>
+			{#if t.key === 'nudge'}
+				{#if prefs.nudge}
+					<label class="ml-7 flex items-center gap-2 text-sm">
+						After
+						<input
+							type="number"
+							min="1"
+							max="240"
+							aria-label="Minutes without progress before a nudge"
+							value={prefs.nudgeAfterMinutes}
+							onchange={(e) => {
+								const minutes = Math.round(Number(e.currentTarget.value));
+								if (minutes >= 1 && minutes <= 240) save({ nudgeAfterMinutes: minutes });
+								else e.currentTarget.value = String(prefs.nudgeAfterMinutes);
+							}}
+							class="h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"
+						/>
+						minutes without finishing a task or focusing
+					</label>
+				{/if}
+			{:else if t.key === 'reflectionPrompt'}
+				{#if prefs.reflectionPrompt}
+					<label class="ml-7 flex items-center gap-2 text-sm">
+						Offer it after
+						<input
+							type="time"
+							value={prefs.reflectionAfter}
+							onchange={(e) =>
+								e.currentTarget.value && save({ reflectionAfter: e.currentTarget.value })}
+							class="h-8 rounded-md border border-input bg-background px-2 text-sm"
+						/>
+					</label>
+				{/if}
+			{/if}
 		{/each}
-		{#if prefs.reflectionPrompt}
-			<label class="ml-7 flex items-center gap-2 text-sm">
-				Offer it after
-				<input
-					type="time"
-					value={prefs.reflectionAfter}
-					onchange={(e) =>
-						e.currentTarget.value && save({ reflectionAfter: e.currentTarget.value })}
-					class="h-8 rounded-md border border-input bg-background px-2 text-sm"
-				/>
-			</label>
-		{/if}
 	{/if}
 </section>

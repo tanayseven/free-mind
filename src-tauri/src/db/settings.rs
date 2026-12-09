@@ -60,6 +60,11 @@ pub struct Preferences {
     pub reflection_prompt: bool,
     /// Local time after which the reflection is offered, `HH:MM`.
     pub reflection_after: String,
+    /// A nudge back to today's open tasks after a stretch with no progress
+    /// and no focus session (`nudge.rs`).
+    pub nudge: bool,
+    /// How long that stretch is, in minutes.
+    pub nudge_after_minutes: u32,
 }
 
 impl Default for Preferences {
@@ -70,6 +75,8 @@ impl Default for Preferences {
             notify_due: true,
             reflection_prompt: true,
             reflection_after: "17:00".into(),
+            nudge: true,
+            nudge_after_minutes: 5,
         }
     }
 }

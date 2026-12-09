@@ -12,6 +12,7 @@ mod install;
 #[cfg(desktop)]
 mod ipc;
 mod mobile;
+mod nudge;
 mod scheduler;
 mod timer;
 #[cfg(desktop)]
