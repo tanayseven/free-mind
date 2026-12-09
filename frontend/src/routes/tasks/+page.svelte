@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatMinutes, totalEstimate } from '$lib/estimates';
 	import { navigate } from '$lib/navigate';
 	import type { Query } from '$lib/navigation';
 	import { page } from '$app/state';
@@ -237,6 +238,7 @@
 
 	const current = $derived(views.find((v) => v.key === view)!);
 	const openTasks = $derived(tasks.filter((t) => t.status !== 'done'));
+	const todayTotal = $derived(totalEstimate(openTasks));
 	const doneTasks = $derived(tasks.filter((t) => t.status === 'done'));
 
 	const sideItem =
@@ -433,6 +435,13 @@
 			</div>
 		{:else}
 			<h1 class="pb-4 text-xl font-semibold">{current.label}</h1>
+			{#if view === 'today' && todayTotal.minutes > 0}
+				<p class="-mt-3 pb-4 text-sm text-muted-foreground">
+					About {formatMinutes(todayTotal.minutes)} of work{todayTotal.unestimated
+						? `, plus ${todayTotal.unestimated} without an estimate`
+						: ''}.
+				</p>
+			{/if}
 		{/if}
 
 		{#if view === 'inbox' && !project}

@@ -2,6 +2,7 @@
 	import { Check, ArrowRight } from '@lucide/svelte';
 	import type { Task } from '$lib/api';
 	import { dueLabel } from '$lib/dates';
+	import { estimateLabel } from '$lib/estimates';
 
 	let {
 		task,
@@ -21,6 +22,7 @@
 
 	const done = $derived(task.status === 'done');
 	const due = $derived(task.dueDate && !done ? dueLabel(task.dueDate, today) : null);
+	const estimate = $derived(done ? null : estimateLabel(task.estimatedMinutes));
 	const statusLabel: Record<string, string> = { doing: 'Doing', waiting: 'Waiting' };
 </script>
 
@@ -55,10 +57,11 @@
 				<span class="truncate">{task.nextAction}</span>
 			</span>
 		{/if}
-		{#if due || projectName || statusLabel[task.status]}
+		{#if due || estimate || projectName || statusLabel[task.status]}
 			<span class="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
 				{#if statusLabel[task.status]}<span>{statusLabel[task.status]}</span>{/if}
 				{#if due}<span class={due.past ? 'text-attention' : ''}>{due.text}</span>{/if}
+				{#if estimate}<span title="Estimated time">{estimate}</span>{/if}
 				{#if projectName}<span>{projectName}</span>{/if}
 			</span>
 		{/if}

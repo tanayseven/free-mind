@@ -9,6 +9,7 @@
 	import { focus } from '$lib/focus.svelte';
 	import { dayPlan } from '$lib/plan.svelte';
 	import { PRESETS } from '$lib/focus';
+	import { estimateLabel } from '$lib/estimates';
 	import { attempt } from '$lib/toast.svelte';
 	import ResumeCard from './ResumeCard.svelte';
 
@@ -28,12 +29,24 @@
 	let objective = $state('');
 	let minutes = $state<number | null>(25);
 	let chosen = $state(false);
-	// A low-energy day starts with the shortest session (FR-03.6).
-	$effect(() => {
-		if (!chosen) minutes = dayPlan.low ? 10 : 25;
-	});
 	let custom = $state(false);
 	let customMinutes = $state(30);
+	// Until a length is picked: the chosen task's estimate if it has one, else
+	// 25 minutes, or the shortest session on a low-energy day (FR-03.6).
+	$effect(() => {
+		if (chosen) return;
+		const id = selected;
+		const estimate = [...tasks, ...others].find((t) => t.id === id)?.estimatedMinutes;
+		if (estimate && estimate > 0) {
+			const preset = PRESETS.some((p) => p.minutes === estimate);
+			custom = !preset;
+			if (preset) minutes = estimate;
+			else customMinutes = Math.min(estimate, 600);
+		} else {
+			custom = false;
+			minutes = dayPlan.low ? 10 : 25;
+		}
+	});
 	let blockSites = $state(false);
 	let card = $state<Card | null>(null);
 	let starting = $state(false);
@@ -124,6 +137,11 @@
 					{#if task.nextAction}
 						<span class="text-xs text-muted-foreground">Next: {task.nextAction}</span>
 					{/if}
+					{#if estimateLabel(task.estimatedMinutes)}
+						<span class="text-xs text-muted-foreground">
+							{estimateLabel(task.estimatedMinutes)} estimated
+						</span>
+					{/if}
 				</span>
 			</label>
 		{/snippet}
@@ -204,7 +222,10 @@
 				role="radio"
 				aria-checked={custom}
 				class="{choice} {custom ? on : off}"
-				onclick={() => (custom = true)}>Custom</button
+				onclick={() => {
+					custom = true;
+					chosen = true;
+				}}>Custom</button
 			>
 		</div>
 		{#if custom}
@@ -214,6 +235,7 @@
 					min="1"
 					max="600"
 					bind:value={customMinutes}
+					oninput={() => (chosen = true)}
 					class="h-8 w-20 rounded-md border border-input bg-background px-2 text-sm"
 				/>
 				minutes

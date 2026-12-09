@@ -75,6 +75,23 @@ describe('Choosing what to focus on', () => {
 		await vi.waitFor(() => expect(focus.session?.taskTitle).toBe('Plan the trip'));
 	});
 
+	it("starts with a session as long as the task's estimate", async () => {
+		reset([
+			{ title: 'Write report', estimatedMinutes: 50 },
+			{ title: 'Tidy desk', estimatedMinutes: 40 }
+		]);
+		render(FocusSetup);
+		await expect.element(page.getByText('~50 min estimated')).toBeVisible();
+		await expect.element(page.getByRole('radio', { name: '50 min', exact: true })).toBeChecked();
+		await page.getByRole('radio', { name: /Tidy desk/ }).click();
+		await expect.element(page.getByRole('radio', { name: 'Custom' })).toBeChecked();
+		await expect.element(page.getByRole('spinbutton')).toHaveValue(40);
+		// A length picked by hand stays, whatever task is chosen next.
+		await page.getByRole('radio', { name: '10 min', exact: true }).click();
+		await page.getByRole('radio', { name: /Write report/ }).click();
+		await expect.element(page.getByRole('radio', { name: '10 min', exact: true })).toBeChecked();
+	});
+
 	it('lists every open task when nothing is on for today', async () => {
 		reset([{ title: 'Plan the trip', deferredUntil: '2999-01-01' }]);
 		render(FocusSetup);

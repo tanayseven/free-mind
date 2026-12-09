@@ -1,4 +1,5 @@
 <script lang="ts">
+	import EstimatePicker from './EstimatePicker.svelte';
 	import { resolve } from '$app/paths';
 	import { X, Archive, Trash2, ArrowRight, FileText, Play } from '@lucide/svelte';
 	import {
@@ -286,20 +287,17 @@
 					<option value="low">Low</option>
 				</select>
 			</label>
-			<label class="flex flex-col gap-1">
-				<span class={label}>Estimate (min)</span>
-				<input
-					type="number"
-					min="1"
-					class={field}
-					value={form.estimatedMinutes ?? ''}
-					onchange={(e) => {
-						form.estimatedMinutes = numberOrNull(e.currentTarget.value);
+			<div class="col-span-2 flex flex-col gap-1">
+				<span class={label}>Time it needs</span>
+				<EstimatePicker
+					value={form.estimatedMinutes ?? null}
+					onchange={(minutes) => {
+						form.estimatedMinutes = minutes;
 						save();
 					}}
 				/>
-			</label>
-			<label class="flex flex-col gap-1">
+			</div>
+			<label class="col-span-2 flex flex-col gap-1">
 				<span class={label}>Energy needed</span>
 				<select
 					class={field}

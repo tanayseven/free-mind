@@ -58,7 +58,7 @@ describe('14.4 Low-energy day', () => {
 		// 3. A short session is the default, on the chosen priority.
 		render(FocusSetup);
 		await expect.element(page.getByRole('radio', { name: 'Reply to Sam' })).toBeChecked();
-		await expect.element(page.getByRole('radio', { name: '10 min' })).toBeChecked();
+		await expect.element(page.getByRole('radio', { name: '10 min', exact: true })).toBeChecked();
 		await page.getByRole('button', { name: 'Start focusing' }).click();
 		await vi.waitFor(() => expect(focus.session?.plannedMs).toBe(10 * 60_000));
 		expect(focus.session?.taskTitle).toBe('Reply to Sam');
