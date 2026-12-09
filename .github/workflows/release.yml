@@ -19,9 +19,21 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+  # nightly.yml calls this with `nightly: true` to refresh the `nightly`
+  # pre-release, which it creates beforehand.
+  workflow_call:
+    inputs:
+      nightly:
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+
+env:
+  # The release the jobs attach to: the pushed version tag, `nightly`, or
+  # none (a manual run only builds).
+  RELEASE_TAG: ${{ inputs.nightly && 'nightly' || (github.ref_type == 'tag' && github.ref_name || '') }}
 
 jobs:
   build:
@@ -62,7 +74,7 @@ jobs:
       - uses: actions/checkout@v5
 
       - name: Check tag matches app version
-        if: github.ref_type == 'tag'
+        if: env.RELEASE_TAG != '' && !inputs.nightly
         shell: bash
         run: |
           version=$(node -p "require('./src-tauri/tauri.conf.json').version")
@@ -185,11 +197,12 @@ jobs:
           tauriScript: tauri
           args: --target ${{ matrix.target }} ${{ env.TAURI_EXTRA_ARGS }}
           # Empty on manual runs, so tauri-action only builds.
-          tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
-          releaseName: Chitta ${{ github.ref_name }}
+          tagName: ${{ env.RELEASE_TAG }}
+          releaseName: Chitta ${{ env.RELEASE_TAG }}
           releaseBody: See the assets below to download Chitta for your platform.
-          releaseDraft: true
-          prerelease: false
+          # Nightly is published straight away as a pre-release.
+          releaseDraft: ${{ !inputs.nightly }}
+          prerelease: ${{ inputs.nightly == true }}
 
       # Formats made straight from the build: the bare .app (MacPorts), a
       # portable Windows zip (Scoop) and a Linux tarball for any glibc distro.
@@ -217,11 +230,11 @@ jobs:
           ls -l dist
 
       - name: Attach extra formats to release
-        if: github.ref_type == 'tag'
+        if: env.RELEASE_TAG != ''
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+        run: gh release upload "$RELEASE_TAG" dist/* --clobber
 
       - name: Upload installers
         uses: actions/upload-artifact@v4
@@ -307,10 +320,10 @@ jobs:
           if-no-files-found: error
 
       - name: Attach to release
-        if: github.ref_type == 'tag'
+        if: env.RELEASE_TAG != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" dist/*.pkg --clobber
+        run: gh release upload "$RELEASE_TAG" dist/*.pkg --clobber
 
   # Arch Linux packages (.pkg.tar.zst), repackaged from the Linux .debs.
   arch:
@@ -365,11 +378,11 @@ jobs:
           if-no-files-found: error
 
       - name: Attach to release
-        if: github.ref_type == 'tag'
+        if: env.RELEASE_TAG != ''
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release upload "$GITHUB_REF_NAME" dist/*.pkg.tar.zst --clobber
+        run: gh release upload "$RELEASE_TAG" dist/*.pkg.tar.zst --clobber
 
   # Classic-confinement snaps, repackaged from the Linux .debs.
   snap:
@@ -423,10 +436,10 @@ jobs:
           if-no-files-found: error
 
       - name: Attach to release
-        if: github.ref_type == 'tag'
+        if: env.RELEASE_TAG != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" dist/*.snap --clobber
+        run: gh release upload "$RELEASE_TAG" dist/*.snap --clobber
 
   # Alpine (musl) packages, built from source in an Alpine container. Docker
   # rather than `container:` because JavaScript actions can't run in Alpine
@@ -459,10 +472,10 @@ jobs:
           if-no-files-found: error
 
       - name: Attach to release
-        if: github.ref_type == 'tag'
+        if: env.RELEASE_TAG != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" dist/*.apk --clobber
+        run: gh release upload "$RELEASE_TAG" dist/*.apk --clobber
 
   # Slackware .txz and Void .xbps, repackaged from the Linux .debs.
   linux-repack:
@@ -511,10 +524,10 @@ jobs:
           if-no-files-found: error
 
       - name: Attach to release
-        if: github.ref_type == 'tag'
+        if: env.RELEASE_TAG != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" dist/*.txz dist/*.xbps --clobber
+        run: gh release upload "$RELEASE_TAG" dist/*.txz dist/*.xbps --clobber
 
   # FreeBSD package, built from source in a VM. Tauri doesn't officially
   # support FreeBSD, so a failure here doesn't fail the release.
@@ -544,10 +557,10 @@ jobs:
           if-no-files-found: error
 
       - name: Attach to release
-        if: github.ref_type == 'tag'
+        if: env.RELEASE_TAG != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" dist/*.pkg --clobber
+        run: gh release upload "$RELEASE_TAG" dist/*.pkg --clobber
 
   # Checks the Nix flake still builds. Nothing is attached: Nix users build
   # from the flake.
@@ -635,18 +648,102 @@ jobs:
           if-no-files-found: error
 
       - name: Attach to release
-        if: github.ref_type == 'tag'
+        if: env.RELEASE_TAG != ''
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release upload "$GITHUB_REF_NAME" dist/*.msix --clobber
+        run: gh release upload "$RELEASE_TAG" dist/*.msix --clobber
+
+  # Android APK (sideloading) and AAB (Play Store), from the same crate
+  # through the committed Gradle project in src-tauri/gen/android. Signed with
+  # ANDROID_KEYSTORE when set; otherwise with a throwaway debug key, so the
+  # APK installs but a later properly signed build can't update it.
+  android:
+    name: Android
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      NDK_VERSION: 28.2.13676358
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install the NDK
+        run: |
+          sdkmanager --install "ndk;${NDK_VERSION}"
+          echo "NDK_HOME=${ANDROID_HOME}/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
+
+      - uses: jdx/mise-action@v4
+
+      - name: Add Rust targets
+        run: rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: android
+
+      - name: Install frontend dependencies
+        run: npm ci --no-audit --no-fund
+        working-directory: frontend
+
+      - name: Write signing config
+        env:
+          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          [ -n "$ANDROID_KEYSTORE" ] || exit 0
+          echo "$ANDROID_KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
+          cat > src-tauri/gen/android/keystore.properties <<EOF
+          storeFile=$RUNNER_TEMP/release.jks
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          keyPassword=$ANDROID_KEY_PASSWORD
+          EOF
+
+      # The frontend's CLI, so it matches what Gradle calls back into.
+      - name: Build
+        run: ../frontend/node_modules/.bin/tauri android build --apk --aab
+        working-directory: src-tauri
+
+      - name: Collect
+        run: |
+          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          mkdir -p dist
+          out=src-tauri/gen/android/app/build/outputs
+          cp "$out"/apk/universal/release/*.apk "dist/Chitta_${version}_android.apk"
+          cp "$out"/bundle/universalRelease/*.aab "dist/Chitta_${version}_android.aab"
+          rm -f src-tauri/gen/android/keystore.properties "$RUNNER_TEMP/release.jks"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chitta-android
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Attach to release
+        if: env.RELEASE_TAG != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release upload "$RELEASE_TAG" dist/* --clobber
 
   # Package-manager recipes (Homebrew, winget, Scoop, Chocolatey, MacPorts,
   # Solus, AUR, Gentoo) filled in with this release's checksums, attached as
   # package-manifests.zip for submitting by hand.
   manifests:
     name: Package manifests
+    # Package managers take versioned releases only.
+    if: ${{ !inputs.nightly }}
     needs: build
     runs-on: ubuntu-latest
     steps:
@@ -660,7 +757,7 @@ jobs:
       # The source-built recipes (AUR, Solus) checksum GitHub's archive of
       # the tag, which only exists for tag builds.
       - name: Download source archive
-        if: github.ref_type == 'tag'
+        if: env.RELEASE_TAG != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -690,15 +787,17 @@ jobs:
           if-no-files-found: error
 
       - name: Attach to release
-        if: github.ref_type == 'tag'
+        if: env.RELEASE_TAG != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" dist/package-manifests.zip --clobber
+        run: gh release upload "$RELEASE_TAG" dist/package-manifests.zip --clobber
 
   # Chocolatey .nupkg, packed from the filled-in manifest. `choco pack` only
   # runs on Windows.
   chocolatey:
     name: Chocolatey package
+    # Package managers take versioned releases only.
+    if: ${{ !inputs.nightly }}
     needs: manifests
     runs-on: windows-latest
     steps:
@@ -717,9 +816,19 @@ jobs:
           if-no-files-found: error
 
       - name: Attach to release
-        if: github.ref_type == 'tag'
+        if: env.RELEASE_TAG != ''
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release upload "$GITHUB_REF_NAME" dist/*.nupkg --clobber
+        run: gh release upload "$RELEASE_TAG" dist/*.nupkg --clobber
+
+  # Posts the result to Discord, pass or fail. FreeBSD is left out: it's allowed to fail. Nightly runs report from nightly.yml.
+  notify:
+    needs: [build, macos-pkg, arch, snap, alpine, linux-repack, nix, msix, android, manifests, chocolatey]
+    if: always() && !inputs.nightly
+    uses: ./.github/workflows/notify.yml
+    with:
+      result: ${{ contains(needs.*.result, 'failure') && 'failure' || (contains(needs.*.result, 'cancelled') && 'cancelled' || 'success') }}
+    secrets:
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
