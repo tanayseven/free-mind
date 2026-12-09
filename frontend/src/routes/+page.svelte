@@ -1,13 +1,22 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { ShieldCheck, Inbox, Sun } from '@lucide/svelte';
-	import { TaskCounts, type TaskCounts as Counts } from '$lib/api';
+	import { ShieldCheck, Inbox, Sun, Target } from '@lucide/svelte';
+	import {
+		RecentResumeCards,
+		TaskCounts,
+		type ResumeCard as Card,
+		type TaskCounts as Counts
+	} from '$lib/api';
 	import { blocking } from '$lib/blocking.svelte';
 	import { changes } from '$lib/changes.svelte';
 	import { localToday, longDate } from '$lib/dates';
+	import { focus } from '$lib/focus.svelte';
+	import { sessionLabel } from '$lib/focus';
 	import BlockingSummary from '$lib/components/shell/BlockingSummary.svelte';
+	import ResumeCard from '$lib/components/focus/ResumeCard.svelte';
 
 	let counts = $state<Counts | null>(null);
+	let cards = $state<Card[]>([]);
 	const today = localToday();
 
 	$effect(() => {
@@ -15,7 +24,13 @@
 		TaskCounts(today)
 			.then((c) => (counts = c))
 			.catch(() => {}); // not running inside Tauri (tests)
+		RecentResumeCards(3)
+			.then((c) => (cards = c))
+			.catch(() => {});
 	});
+
+	// The task in the open session has its own card at the top.
+	const resumable = $derived(cards.filter((c) => c.taskId !== focus.session?.taskId));
 
 	const card = 'flex items-start gap-3 rounded-lg border border-border/60 p-4';
 	const link =
@@ -32,6 +47,41 @@
 		<h1 class="text-xl font-semibold">Home</h1>
 		<p class="text-sm text-muted-foreground">{longDate(today)}</p>
 	</section>
+
+	{#if focus.session}
+		<section class="flex items-start gap-3 rounded-lg border border-primary/40 bg-primary/5 p-4">
+			<Target class="mt-0.5 size-5 shrink-0 text-primary" strokeWidth={1.5} />
+			<div class="flex flex-col gap-1">
+				<h2 class="text-sm font-semibold">
+					{focus.session.status === 'paused' ? 'Paused' : 'Focusing'} on {sessionLabel(
+						focus.session
+					)}
+				</h2>
+				<p class="font-mono text-sm text-muted-foreground tabular-nums">{focus.face}</p>
+				<a href={resolve('/focus')} class={link}>Back to it</a>
+			</div>
+		</section>
+	{/if}
+
+	{#if resumable.length}
+		<section class="flex flex-col gap-3" aria-labelledby="resume-heading">
+			<h2 id="resume-heading" class="text-sm font-semibold">Pick up where you left off</h2>
+			{#each resumable as c (c.taskId)}
+				<ResumeCard card={c} showTitle onchanged={() => changes.bump()} />
+			{/each}
+		</section>
+	{:else if !focus.session}
+		<section class={card}>
+			<Target class="mt-0.5 size-5 shrink-0 text-primary" strokeWidth={1.5} />
+			<div class="flex flex-col gap-1">
+				<h2 class="text-sm font-semibold">Focus</h2>
+				<p class="text-sm text-muted-foreground">
+					Pick one task and a length. Chitta keeps time and remembers where you stopped.
+				</p>
+				<a href={resolve('/focus')} class={link}>Start a session</a>
+			</div>
+		</section>
+	{/if}
 
 	{#if counts}
 		<div class="grid gap-3 sm:grid-cols-2">

@@ -171,7 +171,7 @@ fn validate(input: &TaskInput) -> Result<TaskInput> {
     })
 }
 
-fn log_event(
+pub(crate) fn log_event(
     tx: &Transaction,
     task_id: &str,
     kind: &str,
@@ -303,6 +303,35 @@ pub fn set_status(tx: &Transaction, id: &str, status: &str, stamp: &Stamp) -> Re
         id,
         "status",
         json!({ "from": old.status, "to": status }),
+        stamp,
+    )?;
+    get(tx, id)
+}
+
+/// Sets the next action from a saved session context, keeping the old one in
+/// the history. Blank leaves it unchanged.
+pub fn set_next_action(
+    tx: &Transaction,
+    id: &str,
+    next_action: &Option<String>,
+    stamp: &Stamp,
+) -> Result<Task> {
+    let old = get(tx, id)?;
+    let next_action = clean(next_action);
+    if next_action.is_none() || next_action == old.next_action {
+        return Ok(old);
+    }
+    tx.execute(
+        "UPDATE tasks SET next_action = ?2, updated_at = ?3, device_id = ?4,
+             version = version + 1
+         WHERE id = ?1",
+        params![id, next_action, stamp.now, stamp.device_id],
+    )?;
+    log_event(
+        tx,
+        id,
+        "edited",
+        json!({ "fields": ["nextAction"], "previousNextAction": old.next_action }),
         stamp,
     )?;
     get(tx, id)

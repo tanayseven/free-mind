@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { X, Archive, Trash2, ArrowRight, FileText } from '@lucide/svelte';
+	import { X, Archive, Trash2, ArrowRight, FileText, Play } from '@lucide/svelte';
 	import {
 		GetTask,
 		UpdateTask,
@@ -11,6 +11,8 @@
 		RestoreTask,
 		TaskHistory,
 		LinkedNotes,
+		GetResumeCard,
+		type ResumeCard as Card,
 		type Task,
 		type TaskInput,
 		type TaskStatus,
@@ -22,6 +24,10 @@
 	import { addDays, dueLabel, longDate } from '$lib/dates';
 	import { changes } from '$lib/changes.svelte';
 	import { toasts } from '$lib/toast.svelte';
+	import { focus } from '$lib/focus.svelte';
+	import { formatDuration } from '$lib/format';
+	import { navigate } from '$lib/navigate';
+	import ResumeCard from '$lib/components/focus/ResumeCard.svelte';
 
 	let {
 		taskId,
@@ -34,6 +40,7 @@
 	let form = $state<TaskInput>({ title: '' });
 	let history = $state<TaskEvent[]>([]);
 	let notes = $state<Linked[]>([]);
+	let card = $state<Card | null>(null);
 	let error = $state('');
 	let missing = $state(false);
 
@@ -59,7 +66,21 @@
 	}
 
 	async function loadExtras(id: string) {
-		[history, notes] = await Promise.all([TaskHistory(id), LinkedNotes('task', id)]);
+		[history, notes, card] = await Promise.all([
+			TaskHistory(id),
+			LinkedNotes('task', id),
+			GetResumeCard(id)
+		]);
+	}
+
+	/** After the resume card saves a context, which may set the next action. */
+	async function reload() {
+		if (!task) return;
+		const id = task.id;
+		task = await GetTask(id);
+		form = toForm(task);
+		await loadExtras(id);
+		changes.bump();
 	}
 
 	// Load when the selected task changes.
@@ -147,7 +168,9 @@
 		archived: () => 'Archived',
 		unarchived: () => 'Unarchived',
 		deleted: () => 'Deleted',
-		restored: () => 'Restored'
+		restored: () => 'Restored',
+		focusStarted: () => 'Focus session started',
+		focusEnded: (p) => `Focused for ${formatDuration(Number(p.focusedMs) || 0)}`
 	};
 
 	const field =
@@ -189,6 +212,19 @@
 				class="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
 			/>
 		</label>
+
+		{#if card}
+			<ResumeCard {card} onchanged={reload} />
+		{:else if task.status !== 'done'}
+			<button
+				class="inline-flex h-8 w-fit items-center gap-1.5 rounded-md border border-border px-3 text-sm font-medium hover:bg-muted disabled:opacity-60"
+				disabled={focus.session !== null}
+				title={focus.session ? 'Finish the current session first' : undefined}
+				onclick={() => navigate('/focus', { task: task!.id })}
+			>
+				<Play class="size-3.5" /> Focus on this
+			</button>
+		{/if}
 
 		<div role="radiogroup" aria-label="Status" class="inline-flex gap-1 rounded-lg bg-muted p-1">
 			{#each statuses as s (s.value)}

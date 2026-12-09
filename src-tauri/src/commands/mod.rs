@@ -8,6 +8,7 @@
 pub mod app;
 pub mod blocking;
 pub mod data;
+pub mod focus;
 pub mod inbox;
 pub mod notes;
 pub mod projects;

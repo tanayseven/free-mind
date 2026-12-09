@@ -1,0 +1,176 @@
+<script lang="ts">
+	// Choose one thing and how long (FR-04.1–04.3).
+	import { untrack } from 'svelte';
+	import Play from '@lucide/svelte/icons/play';
+	import { GetResumeCard, GetTask, ListTasks, type ResumeCard as Card, type Task } from '$lib/api';
+	import { blocking } from '$lib/blocking.svelte';
+	import { changes } from '$lib/changes.svelte';
+	import { localToday } from '$lib/dates';
+	import { focus } from '$lib/focus.svelte';
+	import { PRESETS } from '$lib/focus';
+	import { attempt } from '$lib/toast.svelte';
+	import ResumeCard from './ResumeCard.svelte';
+
+	let { taskId = null }: { taskId?: string | null } = $props();
+
+	const SOMETHING_ELSE = '';
+	let tasks = $state<Task[]>([]);
+	let selected = $state<string>(SOMETHING_ELSE);
+	let objective = $state('');
+	let minutes = $state<number | null>(25);
+	let custom = $state(false);
+	let customMinutes = $state(30);
+	let blockSites = $state(false);
+	let card = $state<Card | null>(null);
+	let starting = $state(false);
+
+	const canBlock = $derived(
+		blocking.enabled &&
+			blocking.phase === 'ready' &&
+			blocking.enabledCount > 0 &&
+			!blocking.isBlocking
+	);
+	const plannedMinutes = $derived(custom ? customMinutes : minutes);
+	const ready = $derived(selected !== SOMETHING_ELSE || objective.trim() !== '');
+
+	// Today's tasks, plus the one asked for if it isn't among them.
+	$effect(() => {
+		void changes.version;
+		const wanted = taskId;
+		(async () => {
+			const today = (await attempt(() => ListTasks('today', localToday()))) ?? [];
+			if (wanted && !today.some((t) => t.id === wanted)) {
+				const task = await attempt(() => GetTask(wanted));
+				if (task) today.unshift(task);
+			}
+			tasks = today;
+			if (wanted) selected = wanted;
+			else if (untrack(() => selected) === SOMETHING_ELSE && today.length) selected = today[0].id;
+		})();
+	});
+
+	$effect(() => {
+		const id = selected;
+		card = null;
+		if (id) attempt(() => GetResumeCard(id)).then((c) => (card = c ?? null));
+	});
+
+	async function start() {
+		if (!ready || starting) return;
+		starting = true;
+		await attempt(() =>
+			focus.start({
+				taskId: selected || null,
+				objective: selected ? null : objective,
+				plannedMinutes,
+				blockSites: canBlock && blockSites
+			})
+		);
+		starting = false;
+	}
+
+	const choice =
+		'rounded-md border px-3 py-1.5 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
+	const on = 'border-primary bg-primary text-primary-foreground';
+	const off = 'border-border bg-background hover:bg-muted';
+</script>
+
+<form
+	class="flex flex-col gap-6"
+	onsubmit={(e) => {
+		e.preventDefault();
+		start();
+	}}
+>
+	<fieldset class="flex flex-col gap-2">
+		<legend class="mb-2 text-sm font-semibold">What will you work on?</legend>
+		{#each tasks as task (task.id)}
+			<label
+				class="flex cursor-pointer items-start gap-3 rounded-md border px-3 py-2 {selected ===
+				task.id
+					? 'border-primary bg-primary/5'
+					: 'border-border hover:bg-muted/50'}"
+			>
+				<input type="radio" bind:group={selected} value={task.id} class="mt-1 accent-primary" />
+				<span class="flex min-w-0 flex-col">
+					<span class="text-sm font-medium">{task.title}</span>
+					{#if task.nextAction}
+						<span class="text-xs text-muted-foreground">Next: {task.nextAction}</span>
+					{/if}
+				</span>
+			</label>
+		{/each}
+		<label
+			class="flex cursor-pointer items-center gap-3 rounded-md border px-3 py-2 {selected ===
+			SOMETHING_ELSE
+				? 'border-primary bg-primary/5'
+				: 'border-border hover:bg-muted/50'}"
+		>
+			<input type="radio" bind:group={selected} value={SOMETHING_ELSE} class="accent-primary" />
+			<input
+				bind:value={objective}
+				onfocus={() => (selected = SOMETHING_ELSE)}
+				placeholder={tasks.length ? 'Something else…' : 'What will you focus on?'}
+				aria-label="Something else to focus on"
+				class="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+			/>
+		</label>
+	</fieldset>
+
+	{#if card}
+		<ResumeCard {card} showFocus={false} onchanged={() => changes.bump()} />
+	{/if}
+
+	<fieldset class="flex flex-col gap-2">
+		<legend class="mb-2 text-sm font-semibold">For how long?</legend>
+		<div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Session length">
+			{#each PRESETS as preset (preset.label)}
+				<button
+					type="button"
+					role="radio"
+					aria-checked={!custom && minutes === preset.minutes}
+					title={preset.hint}
+					class="{choice} {!custom && minutes === preset.minutes ? on : off}"
+					onclick={() => {
+						custom = false;
+						minutes = preset.minutes;
+					}}>{preset.label}</button
+				>
+			{/each}
+			<button
+				type="button"
+				role="radio"
+				aria-checked={custom}
+				class="{choice} {custom ? on : off}"
+				onclick={() => (custom = true)}>Custom</button
+			>
+		</div>
+		{#if custom}
+			<label class="flex items-center gap-2 text-sm">
+				<input
+					type="number"
+					min="1"
+					max="600"
+					bind:value={customMinutes}
+					class="h-8 w-20 rounded-md border border-input bg-background px-2 text-sm"
+				/>
+				minutes
+			</label>
+		{/if}
+	</fieldset>
+
+	{#if canBlock}
+		<label class="flex items-center gap-2 text-sm">
+			<input type="checkbox" bind:checked={blockSites} class="accent-primary" />
+			Block distracting websites until the session ends
+		</label>
+	{/if}
+
+	<button
+		type="submit"
+		disabled={!ready || starting}
+		class="inline-flex h-10 w-fit items-center gap-2 rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+	>
+		<Play class="size-4" /> Start focusing
+	</button>
+</form>

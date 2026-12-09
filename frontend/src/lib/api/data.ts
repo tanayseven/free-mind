@@ -1,7 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import { open } from '@tauri-apps/plugin-dialog';
 
-export type SearchEntity = 'task' | 'project' | 'note' | 'journal' | 'inbox';
+export type SearchEntity = 'task' | 'project' | 'note' | 'journal' | 'inbox' | 'context';
 
 export interface SearchHit {
 	entity: SearchEntity;

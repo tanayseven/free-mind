@@ -226,7 +226,28 @@ Done when: a capture made offline is in the inbox after restart; it takes no mor
 after opening Quick Capture; search finds a word from a note, a task and a journal entry; export
 produces files that open in any Markdown editor.
 
-### Phase 2 — Focus engine and resume (≈ 2 weeks) — **first milestone: Capture to Resume**
+### Phase 2 — Focus engine and resume (≈ 2 weeks) — **first milestone: Capture to Resume** — ✅ built
+
+Built as planned, apart from these points:
+
+- The state machine is `src-tauri/src/focus.rs` (there is no `domain/` folder yet). Repositories
+  are in `db/focus.rs` and the deadline thread is in `timer.rs`.
+- A session can be about a task or a free-text objective. Only contexts that belong to a task go
+  into search, under that task's id, so a search hit opens the task.
+- When the planned time runs out, the session keeps running. Rust sends a notification and the
+  Focus screen says "Time's up" in the calm attention colour. The user ends it with Done, which
+  leads to the wrap-up: the context form, the parked-thought review, and "the whole task is
+  finished". Nothing ends without the user.
+- On restart, an open session's elapsed time includes the time Chitta was closed (wall clock).
+  The prompt shows that time. "End it" records the session as `interrupted`.
+- The Timer and Pomodoro block modes are removed. Focus has presets of 10, 25 (Pomodoro), 50
+  and 90 minutes, plus custom and open-ended, and a "Block distracting websites until the
+  session ends" option when blocking is set up. Pomodoro breaks are not prompted yet; that moves
+  to Phase 6 with the other focus enhancements.
+- The workflow tests for 14.1–14.3 are Vitest browser tests against an in-memory fake of the
+  commands (`lib/testing/fake-api.ts`), not Playwright. Kill and restart is covered by a Rust
+  test that reopens the database file. The real-app check with `kill -9` stays on the manual
+  release checklist.
 
 Goal: the PRD's first end-to-end acceptance test (§16): *capture task → assign project → define next
 action → start session → save context → retrieve resume card*, surviving a restart.
@@ -328,7 +349,8 @@ operations) never loses an edit.
 | Global quick-capture shortcut (`tauri-plugin-global-shortcut`) opening a small always-on-top capture window, even with the main window hidden | FR-01.1, PRD §6.1 |
 | Tray menu: Quick capture, current session (time left, pause/resume), Today's top priority, Open, Quit | PRD §6.1 |
 | Launch at startup (`tauri-plugin-autostart`), off by default | PRD §6.1 |
-| Blocking as an adapter: `BlockingAdapter` trait, hosts-file daemon as the first implementation; optional "block during this session" on the focus screen; easy override (the existing unblock countdown) | PRD §5.9 |
+| Blocking as an adapter: `BlockingAdapter` trait, hosts-file daemon as the first implementation; easy override (the existing unblock countdown). "Block during this session" already exists from Phase 2 | PRD §5.9 |
+| Break prompts after a session (e.g. 5 min after a 25-minute Pomodoro), optional | FR-04.7 |
 | Insights: focus history, sessions per day/week, weekly review (what moved, what carried over, open questions); descriptive only, no scores | PRD §7.1 |
 | Backup and restore: SQLite online backup to a file, scheduled local backups, restore into a clean install tested in CI | PRD §11.2–11.3 |
 | Accessibility pass: keyboard-only walkthrough of every core flow, screen reader labels, contrast check | PRD §12.2 |

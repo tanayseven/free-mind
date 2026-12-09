@@ -19,12 +19,14 @@
 	import { appearance } from '$lib/appearance.svelte';
 	import { blocking } from '$lib/blocking.svelte';
 	import { changes } from '$lib/changes.svelte';
+	import { focus } from '$lib/focus.svelte';
 	import { localToday } from '$lib/dates';
 	import { createChordHandler, destinations, isActive, isTyping } from '$lib/navigation';
 	import StatusDot from '$lib/components/modes/StatusDot.svelte';
 	import QuickCapture from '$lib/components/shell/QuickCapture.svelte';
 	import SearchDialog from '$lib/components/shell/SearchDialog.svelte';
 	import Toaster from '$lib/components/shell/Toaster.svelte';
+	import RecoveryPrompt from '$lib/components/focus/RecoveryPrompt.svelte';
 
 	let { children } = $props();
 
@@ -89,6 +91,7 @@
 	onMount(() => {
 		appearance.init();
 		blocking.load();
+		focus.load(true);
 
 		// The tray asks the window to open a page (e.g. blocking settings).
 		let unlisten: (() => void) | undefined;
@@ -146,6 +149,13 @@
 						title="{inboxCount} in your inbox">{inboxCount}</span
 					>
 				{/if}
+				{#if d.href === '/focus' && focus.session}
+					<span
+						class="ml-auto font-mono text-xs text-muted-foreground tabular-nums"
+						title={focus.session.status === 'paused' ? 'Paused' : 'Focus session running'}
+						>{focus.session.status === 'paused' ? 'paused' : focus.face}</span
+					>
+				{/if}
 			</a>
 		{/each}
 		{#if blocking.enabled && blocking.phase === 'ready'}
@@ -165,3 +175,4 @@
 <QuickCapture bind:open={captureOpen} />
 <SearchDialog bind:open={searchOpen} />
 <Toaster />
+<RecoveryPrompt />

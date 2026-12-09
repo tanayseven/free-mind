@@ -2,26 +2,39 @@ mod blocking;
 mod commands;
 pub mod daemon;
 mod db;
+mod focus;
 mod hosts;
 mod install;
 mod ipc;
+mod timer;
 mod tray;
 
 use tauri::Manager;
 
-use commands::{app, blocking as block, data, inbox, notes, projects, settings, tasks};
+use commands::{
+    app, blocking as block, data, focus as focus_cmd, inbox, notes, projects, settings, tasks,
+};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init())
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
             let db = db::Db::open(&dir.join(db::FILE_NAME))
                 .map_err(|e| format!("Couldn't open the Chitta database: {e}"))?;
+            // A session left running before a restart keeps its deadline.
+            let open = db
+                .with(|c| db::focus::active(c, timer::now_ms()))
+                .ok()
+                .flatten();
             app.manage(db);
+            app.manage(timer::FocusTimer::default());
+            app.state::<timer::FocusTimer>()
+                .schedule(app.handle(), open.as_ref());
             tray::create(app.handle())?;
             Ok(())
         })
@@ -87,6 +100,18 @@ pub fn run() {
             data::search,
             data::rebuild_search_index,
             data::export_data,
+            focus_cmd::active_session,
+            focus_cmd::start_session,
+            focus_cmd::pause_session,
+            focus_cmd::resume_session,
+            focus_cmd::end_session,
+            focus_cmd::save_context,
+            focus_cmd::task_contexts,
+            focus_cmd::resume_card,
+            focus_cmd::recent_resume_cards,
+            focus_cmd::catch_distraction,
+            focus_cmd::list_distractions,
+            focus_cmd::review_distraction,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")

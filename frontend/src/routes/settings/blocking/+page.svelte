@@ -1,27 +1,18 @@
 <script lang="ts">
-	import {
-		Infinity as InfinityIcon,
-		Timer,
-		CalendarClock,
-		AlarmClock,
-		ShieldCheck
-	} from '@lucide/svelte';
+	import { resolve } from '$app/paths';
+	import { Infinity as InfinityIcon, CalendarClock, ShieldCheck } from '@lucide/svelte';
 	import { Switch } from '$lib/components/ui/switch';
 	import { Tabs, TabsList, TabsTrigger, TabsContent } from '$lib/components/ui/tabs';
 	import { blocking } from '$lib/blocking.svelte';
 	import FreeMode from '$lib/components/modes/FreeMode.svelte';
-	import TimerMode from '$lib/components/modes/TimerMode.svelte';
 	import ScheduleMode from '$lib/components/modes/ScheduleMode.svelte';
-	import PomodoroMode from '$lib/components/modes/PomodoroMode.svelte';
 	import WebsitesTab from '$lib/components/WebsitesTab.svelte';
 	import UnblockWaitSetting from '$lib/components/UnblockWaitSetting.svelte';
 	import BlockingSummary from '$lib/components/shell/BlockingSummary.svelte';
 
 	const modes = [
 		{ value: 'free', label: 'Free', icon: InfinityIcon },
-		{ value: 'timer', label: 'Timer', icon: Timer },
-		{ value: 'schedule', label: 'Schedule', icon: CalendarClock },
-		{ value: 'pomodoro', label: 'Pomodoro', icon: AlarmClock }
+		{ value: 'schedule', label: 'Schedule', icon: CalendarClock }
 	] as const;
 
 	let selectedMode = $state('free');
@@ -126,15 +117,17 @@
 							unblockWaiting={blocking.unblockWaiting}
 							bind:unblocking={blocking.unblocking}
 						/>
-					{:else if selectedMode === 'timer'}
-						<TimerMode isBlocking={blocking.isBlocking} onStart={start} onStop={stop} />
 					{:else if selectedMode === 'schedule'}
 						<ScheduleMode isBlocking={blocking.isBlocking} onStart={start} onStop={stop} />
-					{:else if selectedMode === 'pomodoro'}
-						<PomodoroMode isBlocking={blocking.isBlocking} onStart={start} onStop={stop} />
 					{/if}
 
 					<BlockingSummary />
+					<p class="max-w-sm text-center text-xs text-muted-foreground">
+						To block for a set time, start a <a
+							href={resolve('/focus')}
+							class="font-medium text-primary hover:underline">focus session</a
+						> and tick “Block distracting websites”. Blocking ends with the session.
+					</p>
 				</TabsContent>
 
 				<TabsContent value="websites" class="flex min-h-0 flex-1 flex-col overflow-hidden">

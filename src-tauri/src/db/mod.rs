@@ -5,6 +5,7 @@
 //! `PRAGMA user_version`.
 
 pub mod export;
+pub mod focus;
 pub mod inbox;
 pub mod notes;
 pub mod projects;
@@ -24,6 +25,7 @@ use rusqlite::{Connection, Transaction};
 const MIGRATIONS: &[&str] = &[
     include_str!("../../migrations/0001_init.sql"),
     include_str!("../../migrations/0002_external_brain.sql"),
+    include_str!("../../migrations/0003_focus.sql"),
 ];
 
 /// Errors from repository functions.

@@ -89,7 +89,8 @@ Views (`db/tasks.rs`), for open, unarchived tasks:
 ### `task_events`
 
 Append-only task history: `created`, `edited` (with the changed fields, and the previous next
-action when it changed), `status`, `deferred`, `archived`, `unarchived`, `deleted`, `restored`.
+action when it changed), `status`, `deferred`, `archived`, `unarchived`, `deleted`, `restored`,
+`focusStarted` and `focusEnded` (with the session id, end reason and focused milliseconds).
 
 ### `projects`, `areas`
 
@@ -105,6 +106,34 @@ Projects have `name`, `description`, `status` (`active` / `done`), `archived_at`
 
 From a note to a task or project (`from_type` is always `note` for now). Tombstoned on unlink.
 
+### `focus_sessions`
+
+| Column | Meaning |
+|--------|---------|
+| `task_id` / `objective` | what the session is about: a task, or free text when it isn't a task yet |
+| `status` | `running`, `paused` or `ended`; at most one session is not `ended` (partial unique index) |
+| `planned_ms` | planned length; null for open-ended |
+| `started_at`, `ended_at` | UTC timestamps |
+| `accumulated_ms`, `last_resumed_at` | elapsed = `accumulated_ms` + (now − `last_resumed_at` while running) |
+| `end_reason` | `completed`, `stopped`, or `interrupted` (ended from the restart prompt) |
+| `block_sites` | distraction blocking was turned on for the session and stops when it ends |
+
+The transitions are `src-tauri/src/focus.rs`, a pure state machine tested with a fake clock.
+Starting a session on a `todo` or `waiting` task moves it to `doing`.
+
+### `session_contexts`
+
+Where the user left off: `progress`, `decisions`, `blockers`, `open_questions`, `next_action`, for
+a `session_id` and/or `task_id`. **Append-only**: editing a resume card adds a row, and the newest
+row for a task is its current context. Saving one with a next action sets the task's
+`next_action` (the old one goes into `task_events`). A form with every field blank saves nothing.
+
+### `distractions`
+
+Thoughts parked during a session (`session_id`, `text`). Reviewed at the end: `reviewed_at` is set
+and, if sent to the inbox, `inbox_item_id` points at the new inbox item (kind `idea`). Links are
+kept as text and never opened.
+
 ### `change_log`
 
 One row per insert, update or tombstone of a syncable row (`entity`, `entity_id`, `op`, `version`,
@@ -113,7 +142,8 @@ One row per insert, update or tombstone of a syncable row (`entity`, `entity_id`
 ### `search_index`
 
 FTS5 table (`unicode61`, diacritics removed) over tasks (title, next action, description),
-projects, notes, journal entries and unsorted inbox items. Triggers keep it current; it holds
+projects, notes, journal entries, unsorted inbox items, and each task's current session context
+(entity `context`, indexed under the task's id with its title). Triggers keep it current; it holds
 nothing that isn't in the source tables, so Settings → Your data → Rebuild search index
 (`search::rebuild`) can recreate it. Queries match every word as a prefix, with FTS5 syntax
 taken literally.

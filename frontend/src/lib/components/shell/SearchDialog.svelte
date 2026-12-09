@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Dialog } from 'bits-ui';
 	import { navigate } from '$lib/navigate';
-	import { ListTodo, FolderOpen, FileText, BookOpen, Inbox } from '@lucide/svelte';
+	import { ListTodo, FolderOpen, FileText, BookOpen, Inbox, History } from '@lucide/svelte';
 	import { Search, type SearchHit } from '$lib/api';
 	import { splitHighlights } from '$lib/highlight';
 
@@ -17,14 +17,16 @@
 		project: FolderOpen,
 		note: FileText,
 		journal: BookOpen,
-		inbox: Inbox
+		inbox: Inbox,
+		context: History
 	};
 	const labels = {
 		task: 'Task',
 		project: 'Project',
 		note: 'Note',
 		journal: 'Journal',
-		inbox: 'Inbox'
+		inbox: 'Inbox',
+		context: 'Where you left off'
 	};
 
 	$effect(() => {
@@ -61,7 +63,7 @@
 
 	function openHit(hit: SearchHit) {
 		open = false;
-		if (hit.entity === 'task') navigate('/tasks', { task: hit.id });
+		if (hit.entity === 'task' || hit.entity === 'context') navigate('/tasks', { task: hit.id });
 		else if (hit.entity === 'project') navigate('/tasks', { project: hit.id });
 		else if (hit.entity === 'inbox') navigate('/tasks', { view: 'inbox' });
 		else if (hit.entity === 'note') navigate('/memory', { note: hit.id });

@@ -5,6 +5,7 @@
 export * from './app';
 export * from './blocking';
 export * from './data';
+export * from './focus';
 export * from './inbox';
 export * from './notes';
 export * from './projects';

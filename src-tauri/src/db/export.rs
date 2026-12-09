@@ -20,6 +20,9 @@ const TABLES: &[(&str, &str)] = &[
     ("task_events", "taskEvents"),
     ("notes", "notes"),
     ("links", "links"),
+    ("focus_sessions", "focusSessions"),
+    ("session_contexts", "sessionContexts"),
+    ("distractions", "distractions"),
     ("blocked_websites", "blockedWebsites"),
 ];
 
@@ -180,7 +183,7 @@ mod tests {
             .map(|t| t["title"].as_str().unwrap())
             .collect();
         assert_eq!(titles, ["keep"]);
-        assert_eq!(data["schemaVersion"], 2);
+        assert_eq!(data["schemaVersion"], crate::db::MIGRATIONS.len());
 
         let note_file = fs::read_dir(root.join("notes"))
             .unwrap()
