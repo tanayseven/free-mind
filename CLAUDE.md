@@ -247,6 +247,8 @@ Uninstalling the app through most package managers (MSIX, `pacman -R`, etc.) lea
 
 ## Outstanding TODOs
 
+The plan for turning the blocker into the full Chitta product (tasks, focus sessions, resume cards, Android, sync) is in `docs/ROADMAP.md`.
+
 - Persist the website list and settings to disk
 - Test the daemon install on Linux and Windows
 - Sign the MSIX (or publish via the Microsoft Store) and check the daemon install works from the packaged app
