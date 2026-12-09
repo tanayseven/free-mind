@@ -16,6 +16,14 @@
 
 	const SOMETHING_ELSE = '';
 	let tasks = $state<Task[]>([]);
+	// Every other open task (Upcoming and Backlog), behind "Choose another task".
+	let others = $state<Task[]>([]);
+	let showOthers = $state(false);
+	let filter = $state('');
+	const matching = $derived.by(() => {
+		const q = filter.trim().toLowerCase();
+		return q ? others.filter((t) => t.title.toLowerCase().includes(q)) : others;
+	});
 	let selected = $state<string>(SOMETHING_ELSE);
 	let objective = $state('');
 	let minutes = $state<number | null>(25);
@@ -39,16 +47,26 @@
 	const plannedMinutes = $derived(custom ? customMinutes : minutes);
 	const ready = $derived(selected !== SOMETHING_ELSE || objective.trim() !== '');
 
-	// Today's tasks, plus the one asked for if it isn't among them.
+	// Today's tasks first, plus the one asked for if it isn't among them; the
+	// rest of the open tasks can be chosen too.
 	$effect(() => {
 		void changes.version;
 		const wanted = taskId;
 		(async () => {
-			const today = (await attempt(() => ListTasks('today', localToday()))) ?? [];
+			const day = localToday();
+			const [today, upcoming, backlog] = await Promise.all(
+				(['today', 'upcoming', 'backlog'] as const).map(
+					async (view) => (await attempt(() => ListTasks(view, day))) ?? []
+				)
+			);
+			const rest = [...upcoming, ...backlog].filter((t) => t.id !== wanted);
 			if (wanted && !today.some((t) => t.id === wanted)) {
 				const task = await attempt(() => GetTask(wanted));
 				if (task) today.unshift(task);
 			}
+			others = rest;
+			// Nothing today: show everything rather than an empty list.
+			if (!today.length) showOthers = true;
 			// The day's priorities first, in their order.
 			const order = untrack(() => dayPlan.taskIds);
 			const rank = (t: Task) => (order.includes(t.id) ? order.indexOf(t.id) : order.length);
@@ -93,7 +111,7 @@
 >
 	<fieldset class="flex flex-col gap-2">
 		<legend class="mb-2 text-sm font-semibold">What will you work on?</legend>
-		{#each tasks as task (task.id)}
+		{#snippet option(task: Task)}
 			<label
 				class="flex cursor-pointer items-start gap-3 rounded-md border px-3 py-2 {selected ===
 				task.id
@@ -108,7 +126,41 @@
 					{/if}
 				</span>
 			</label>
+		{/snippet}
+		{#each tasks as task (task.id)}
+			{@render option(task)}
 		{/each}
+		{#if others.length}
+			{#if showOthers}
+				{#if tasks.length}
+					<p class="mt-2 text-xs font-medium text-muted-foreground">Other tasks</p>
+				{/if}
+				{#if others.length > 6}
+					<input
+						bind:value={filter}
+						type="search"
+						placeholder="Find a task"
+						aria-label="Find a task"
+						class="h-9 rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+					/>
+				{/if}
+				<div class="flex max-h-72 flex-col gap-2 overflow-y-auto">
+					{#each matching as task (task.id)}
+						{@render option(task)}
+					{:else}
+						<p class="px-1 text-sm text-muted-foreground">No task matches “{filter.trim()}”.</p>
+					{/each}
+				</div>
+			{:else}
+				<button
+					type="button"
+					class="w-fit text-sm font-medium text-primary underline-offset-4 hover:underline"
+					onclick={() => (showOthers = true)}
+				>
+					Choose another task ({others.length})
+				</button>
+			{/if}
+		{/if}
 		<label
 			class="flex cursor-pointer items-center gap-3 rounded-md border px-3 py-2 {selected ===
 			SOMETHING_ELSE

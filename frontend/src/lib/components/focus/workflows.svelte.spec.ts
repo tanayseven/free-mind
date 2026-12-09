@@ -63,6 +63,28 @@ describe('14.1 Task initiation', () => {
 	});
 });
 
+describe('Choosing what to focus on', () => {
+	it('offers tasks beyond today behind "Choose another task"', async () => {
+		reset([{ title: 'Write report' }, { title: 'Plan the trip', deferredUntil: '2999-01-01' }]);
+		render(FocusSetup);
+		await expect.element(page.getByRole('radio', { name: /Write report/ })).toBeChecked();
+		await expect.element(page.getByText('Plan the trip')).not.toBeInTheDocument();
+		await page.getByRole('button', { name: 'Choose another task (1)' }).click();
+		await page.getByRole('radio', { name: /Plan the trip/ }).click();
+		await page.getByRole('button', { name: 'Start focusing' }).click();
+		await vi.waitFor(() => expect(focus.session?.taskTitle).toBe('Plan the trip'));
+	});
+
+	it('lists every open task when nothing is on for today', async () => {
+		reset([{ title: 'Plan the trip', deferredUntil: '2999-01-01' }]);
+		render(FocusSetup);
+		await expect.element(page.getByRole('radio', { name: /Plan the trip/ })).toBeVisible();
+		await expect
+			.element(page.getByRole('button', { name: /Choose another task/ }))
+			.not.toBeInTheDocument();
+	});
+});
+
 describe('14.2 Unexpected interruption', () => {
 	it('saves progress, blockers and next action on pause, and shows them on the resume card', async () => {
 		await startOnFirstTask();

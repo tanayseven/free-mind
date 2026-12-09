@@ -94,8 +94,13 @@ function view(s: Session): Session {
 	};
 }
 
-export async function ListTasks() {
-	return db.tasks.filter((t) => t.status !== 'done');
+/** Open tasks: a task deferred past `today` is Upcoming, any other is Today. */
+export async function ListTasks(view = 'today', today = '') {
+	const open = db.tasks.filter((t) => t.status !== 'done');
+	const later = (t: Task) => !!t.deferredUntil && t.deferredUntil > today;
+	if (view === 'today') return open.filter((t) => !later(t));
+	if (view === 'upcoming') return open.filter(later);
+	return [];
 }
 
 export async function GetTask(taskId: string) {
