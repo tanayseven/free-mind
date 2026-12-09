@@ -43,10 +43,10 @@ impl Status {
 
     fn tooltip(self) -> &'static str {
         match self {
-            Status::Inactive => "Free Mind: daemon not connected",
-            Status::Blocked => "Free Mind: blocking",
-            Status::Unblocking => "Free Mind: unblocking…",
-            Status::Unblocked => "Free Mind: not blocking",
+            Status::Inactive => "Chitta: daemon not connected",
+            Status::Blocked => "Chitta: blocking",
+            Status::Unblocking => "Chitta: unblocking…",
+            Status::Unblocked => "Chitta: not blocking",
         }
     }
 }
@@ -72,8 +72,8 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     let blocking = hosts::is_blocking();
     let status = MenuItem::with_id(app, "status", status_text(blocking), false, None::<&str>)?;
     let toggle = MenuItem::with_id(app, MENU_TOGGLE, toggle_text(blocking), true, None::<&str>)?;
-    let open = MenuItem::with_id(app, MENU_OPEN, "Open Free Mind", true, None::<&str>)?;
-    let quit = MenuItem::with_id(app, MENU_QUIT, "Quit Free Mind", true, None::<&str>)?;
+    let open = MenuItem::with_id(app, MENU_OPEN, "Open Chitta", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, MENU_QUIT, "Quit Chitta", true, None::<&str>)?;
     let menu = Menu::with_items(
         app,
         &[

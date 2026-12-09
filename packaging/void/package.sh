@@ -20,9 +20,9 @@ mkdir -p "$out"
 cd "$out"
 xbps-create \
 	--architecture "$arch" \
-	--pkgver "free-mind-${version}_1" \
+	--pkgver "chitta-${version}_1" \
 	--desc "Block distracting websites and stay focused" \
-	--homepage "https://github.com/tanayseven/free-mind" \
+	--homepage "https://github.com/tanayseven/chitta" \
 	--license "custom:unknown" \
 	--maintainer "Tanay PrabhuDesai <tanayseven@users.noreply.github.com>" \
 	--dependencies "libwebkit2gtk41>=0 gtk+3>=0 libayatana-appindicator>=0 polkit>=0" \

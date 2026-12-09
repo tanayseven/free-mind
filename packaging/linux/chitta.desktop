@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Free Mind
+Name=Chitta
 Comment=Block distracting websites and stay focused
-Exec=free-mind
-Icon=free-mind
-StartupWMClass=free-mind
+Exec=chitta
+Icon=chitta
+StartupWMClass=chitta
 Categories=Utility;
 Terminal=false

@@ -20,7 +20,7 @@ let
   root = ../..;
 in
 rustPlatform.buildRustPackage (finalAttrs: {
-  pname = "free-mind";
+  pname = "chitta";
   version = (lib.importJSON (root + "/src-tauri/tauri.conf.json")).version;
 
   src = lib.fileset.toSource {
@@ -76,10 +76,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   meta = {
     description = "Block distracting websites and stay focused";
-    homepage = "https://github.com/tanayseven/free-mind";
+    homepage = "https://github.com/tanayseven/chitta";
     # No license until the repository has one. lib.licenses.unfree would make
     # every user set allowUnfree.
-    mainProgram = "free-mind";
+    mainProgram = "chitta";
     platforms = lib.platforms.linux;
   };
 })

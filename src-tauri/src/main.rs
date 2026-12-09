@@ -4,11 +4,11 @@
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.iter().any(|a| a == "--daemon") {
-        if let Err(e) = free_mind_lib::daemon::run(&args) {
-            eprintln!("free-mind daemon: {e}");
+        if let Err(e) = chitta_lib::daemon::run(&args) {
+            eprintln!("chitta daemon: {e}");
             std::process::exit(1);
         }
         return;
     }
-    free_mind_lib::run()
+    chitta_lib::run()
 }

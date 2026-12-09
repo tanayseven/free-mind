@@ -42,7 +42,7 @@
 		{ value: 'pomodoro', label: 'Pomodoro', icon: AlarmClock }
 	] as const;
 
-	let daemonStatus = $state('Starting Free Mind…');
+	let daemonStatus = $state('Starting Chitta…');
 	let isLoading = $state(true);
 	let showInstallButton = $state(false);
 	let isBlocking = $state(false);
@@ -120,7 +120,7 @@
 			const result = await ConnectToDaemon();
 
 			if (result.includes('Error')) {
-				daemonStatus = 'Free Mind needs a one-time permission to block websites.';
+				daemonStatus = 'Chitta needs a one-time permission to block websites.';
 				isLoading = false;
 				showInstallButton = true;
 				return false;
@@ -132,7 +132,7 @@
 			isBlocking = await CheckBlocking();
 			return true;
 		} catch (error) {
-			daemonStatus = "Couldn't reach the Free Mind helper: " + error;
+			daemonStatus = "Couldn't reach the Chitta helper: " + error;
 			isLoading = false;
 			showInstallButton = true;
 			return false;
@@ -152,7 +152,7 @@
 
 			// Installed but unreachable or outdated: reinstalling also restarts it.
 			if (installedCheck) {
-				daemonStatus = 'Updating the Free Mind helper… Enter your password in the system prompt.';
+				daemonStatus = 'Updating the Chitta helper… Enter your password in the system prompt.';
 			}
 
 			console.log('Calling InstallAndStartDaemon...');
@@ -174,7 +174,7 @@
 				} else {
 					console.error('Failed to connect to daemon after installation');
 					daemonStatus =
-						"Setup finished, but Free Mind can't reach its helper. Try again, or restart Free Mind.";
+						"Setup finished, but Chitta can't reach its helper. Try again, or restart Chitta.";
 					showInstallButton = true;
 					isLoading = false;
 				}
@@ -225,7 +225,7 @@
 		} catch (error) {
 			console.error('Error during initialization:', error);
 			console.error('Full error details:', JSON.stringify(error));
-			daemonStatus = 'Free Mind could not start: ' + error;
+			daemonStatus = 'Chitta could not start: ' + error;
 			isLoading = false;
 			showInstallButton = true;
 		}
@@ -287,14 +287,14 @@
 </script>
 
 <svelte:head>
-	<title>Free Mind</title>
+	<title>Chitta</title>
 	<meta name="description" content="Block distracting websites and stay focused" />
 </svelte:head>
 
 <div class="flex min-h-0 w-full flex-1 flex-col self-stretch">
 	{#if isLoading || showInstallButton}
 		<div class="flex w-full items-center border-b border-border/50 px-5 py-3">
-			<span class="text-lg font-bold tracking-tight">Free Mind</span>
+			<span class="text-lg font-bold tracking-tight">Chitta</span>
 		</div>
 		<div class="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
 			{#if isLoading}
@@ -304,10 +304,10 @@
 				<div class="flex max-w-md flex-col gap-2">
 					<h1 class="text-lg font-semibold">One-time setup</h1>
 					<p class="text-sm text-muted-foreground">
-						Free Mind blocks websites by editing a system file, which needs your permission once.
-						After that, you can start and stop blocking without entering your password.
+						Chitta blocks websites by editing a system file, which needs your permission once. After
+						that, you can start and stop blocking without entering your password.
 					</p>
-					{#if !daemonStatus.startsWith('Free Mind needs')}
+					{#if !daemonStatus.startsWith('Chitta needs')}
 						<p class="text-sm text-destructive">{daemonStatus}</p>
 					{/if}
 				</div>
@@ -322,7 +322,7 @@
 	{:else}
 		<Tabs value="home" class="flex min-h-0 w-full flex-1 flex-col">
 			<div class="flex w-full items-center gap-4 border-b border-border/50 px-5 py-3">
-				<span class="w-24 shrink-0 text-lg font-bold tracking-tight">Free Mind</span>
+				<span class="w-24 shrink-0 text-lg font-bold tracking-tight">Chitta</span>
 
 				<div class="flex flex-1 justify-center">
 					<TabsList variant="line" class="h-10">

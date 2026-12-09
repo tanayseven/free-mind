@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Free Mind",
+  "productName": "Chitta",
   "version": "0.1.0",
-  "identifier": "tech.tanay.free-mind",
+  "identifier": "tech.tanay.chitta",
   "build": {
     "beforeDevCommand": {
       "cwd": "../frontend",
@@ -19,7 +19,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Free Mind",
+        "title": "Chitta",
         "width": 1000,
         "height": 700,
         "minWidth": 800,

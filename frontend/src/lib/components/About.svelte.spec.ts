@@ -41,12 +41,12 @@ describe('About.svelte', () => {
 		});
 	});
 
-	describe('Link for "Free Mind"', () => {
-		it('calls BrowserOpenURL with https://freemind.tanay.tech when clicked', async () => {
+	describe('Link for "Chitta"', () => {
+		it('calls BrowserOpenURL with https://chitta.tanay.tech when clicked', async () => {
 			render(About);
-			const button = page.getByRole('button', { name: 'Free Mind' });
+			const button = page.getByRole('button', { name: 'Chitta' });
 			await button.click();
-			expect(mockBrowserOpenURL).toHaveBeenCalledWith('https://freemind.tanay.tech');
+			expect(mockBrowserOpenURL).toHaveBeenCalledWith('https://chitta.tanay.tech');
 		});
 	});
 });

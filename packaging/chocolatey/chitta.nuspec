@@ -3,17 +3,17 @@
      in {{VERSION}} and the checksums in tools/, then runs `choco pack`. -->
 <package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
   <metadata>
-    <id>free-mind</id>
+    <id>chitta</id>
     <version>{{VERSION}}</version>
-    <title>Free Mind</title>
+    <title>Chitta</title>
     <authors>Tanay PrabhuDesai</authors>
     <owners>Tanay PrabhuDesai</owners>
-    <projectUrl>https://github.com/tanayseven/free-mind</projectUrl>
-    <projectSourceUrl>https://github.com/tanayseven/free-mind</projectSourceUrl>
-    <packageSourceUrl>https://github.com/tanayseven/free-mind/tree/main/packaging/chocolatey</packageSourceUrl>
+    <projectUrl>https://github.com/tanayseven/chitta</projectUrl>
+    <projectSourceUrl>https://github.com/tanayseven/chitta</projectSourceUrl>
+    <packageSourceUrl>https://github.com/tanayseven/chitta/tree/main/packaging/chocolatey</packageSourceUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <summary>Block distracting websites and stay focused</summary>
-    <description>Free Mind blocks distracting websites by editing the system hosts file through a small privileged helper, installed once with a single admin prompt. It works offline and collects no data.</description>
+    <description>Chitta blocks distracting websites by editing the system hosts file through a small privileged helper, installed once with a single admin prompt. It works offline and collects no data.</description>
     <tags>focus productivity website-blocker</tags>
   </metadata>
   <files>

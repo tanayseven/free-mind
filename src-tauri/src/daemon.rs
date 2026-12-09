@@ -88,7 +88,7 @@ fn listen() -> io::Result<Listener> {
 }
 
 fn serve(listener: Listener) -> io::Result<()> {
-    eprintln!("free-mind daemon listening");
+    eprintln!("chitta daemon listening");
     for conn in listener.incoming() {
         match conn {
             Ok(conn) => {
@@ -140,7 +140,7 @@ mod windows_service_main {
     use windows_service::service_control_handler::{self, ServiceControlHandlerResult};
     use windows_service::{define_windows_service, service_dispatcher};
 
-    pub const SERVICE_NAME: &str = "FreeMindDaemon";
+    pub const SERVICE_NAME: &str = "ChittaDaemon";
 
     define_windows_service!(ffi_service_main, service_main);
 
@@ -201,8 +201,7 @@ mod tests {
     use std::fs;
 
     fn temp_hosts(name: &str) -> std::path::PathBuf {
-        let path =
-            std::env::temp_dir().join(format!("free-mind-test-{name}-{}", std::process::id()));
+        let path = std::env::temp_dir().join(format!("chitta-test-{name}-{}", std::process::id()));
         fs::write(&path, "127.0.0.1 localhost\n").unwrap();
         path
     }

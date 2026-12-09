@@ -1,4 +1,4 @@
-# Free Mind — Color Tokens
+# Chitta — Color Tokens
 
 ---
 

@@ -10,13 +10,13 @@
   IgnorableNamespaces="uap rescap">
 
   <Identity
-    Name="tech.tanay.free-mind"
+    Name="tech.tanay.chitta"
     Publisher="{{PUBLISHER}}"
     Version="{{VERSION}}"
     ProcessorArchitecture="{{ARCH}}" />
 
   <Properties>
-    <DisplayName>Free Mind</DisplayName>
+    <DisplayName>Chitta</DisplayName>
     <PublisherDisplayName>Tanay PrabhuDesai</PublisherDisplayName>
     <Description>Block distracting websites and stay focused</Description>
     <Logo>Assets\StoreLogo.png</Logo>
@@ -31,9 +31,9 @@
   </Resources>
 
   <Applications>
-    <Application Id="FreeMind" Executable="free-mind.exe" EntryPoint="Windows.FullTrustApplication">
+    <Application Id="Chitta" Executable="chitta.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="Free Mind"
+        DisplayName="Chitta"
         Description="Block distracting websites and stay focused"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"

@@ -16,5 +16,5 @@ mkdir -p "$stage/install"
 cp "$(dirname "$0")/slack-desc" "$stage/install/slack-desc"
 
 mkdir -p "$out"
-tar --owner=0 --group=0 -C "$stage" -cJf "$out/free-mind-$version-$arch-1.txz" .
+tar --owner=0 --group=0 -C "$stage" -cJf "$out/chitta-$version-$arch-1.txz" .
 rm -rf "$stage"

@@ -1,5 +1,5 @@
 [package]
-name = "free-mind"
+name = "chitta"
 version = "0.1.0"
 description = "Block distracting websites and stay focused"
 authors = ["Tanay PrabhuDesai"]
@@ -11,7 +11,7 @@ edition = "2021"
 # The `_lib` suffix may seem redundant but it is necessary
 # to make the lib name unique and wouldn't conflict with the bin name.
 # This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
-name = "free_mind_lib"
+name = "chitta_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

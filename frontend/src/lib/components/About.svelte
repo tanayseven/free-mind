@@ -21,10 +21,8 @@
 		class="cursor-pointer text-primary hover:underline">Tanay PrabhuDesai</button
 	>. Learn more about
 	<button
-		onclick={() => BrowserOpenURL('https://freemind.tanay.tech')}
-		class="cursor-pointer text-primary hover:underline">Free Mind</button
+		onclick={() => BrowserOpenURL('https://chitta.tanay.tech')}
+		class="cursor-pointer text-primary hover:underline">Chitta</button
 	>.
 </p>
-<p class="mt-1 text-xs text-muted-foreground/80">
-	Works offline. Free Mind never collects any data.
-</p>
+<p class="mt-1 text-xs text-muted-foreground/80">Works offline. Chitta never collects any data.</p>

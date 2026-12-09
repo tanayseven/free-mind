@@ -1,11 +1,11 @@
 # Alpine (musl) package, built from source. The release workflow replaces
-# {{VERSION}} and puts a `git archive` tarball named free-mind-<version>.tar.gz
+# {{VERSION}} and puts a `git archive` tarball named chitta-<version>.tar.gz
 # next to this file, then runs `abuild checksum && abuild -r`.
-pkgname=free-mind
+pkgname=chitta
 pkgver={{VERSION}}
 pkgrel=0
 pkgdesc="Block distracting websites and stay focused"
-url="https://github.com/tanayseven/free-mind"
+url="https://github.com/tanayseven/chitta"
 arch="x86_64 aarch64"
 license="custom"
 # polkit provides pkexec, which the one-time daemon install uses. Shared
@@ -36,5 +36,5 @@ build() {
 }
 
 package() {
-	sh packaging/install-tree.sh src-tauri/target/release/free-mind "$pkgdir" /usr
+	sh packaging/install-tree.sh src-tauri/target/release/chitta "$pkgdir" /usr
 }

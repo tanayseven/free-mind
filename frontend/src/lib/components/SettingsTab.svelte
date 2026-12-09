@@ -77,7 +77,7 @@
 			{/if}
 		</div>
 		<p class="text-sm text-muted-foreground">
-			When you stop blocking in Free mode, Free Mind makes you wait this long first. The pause gives
+			When you stop blocking in Free mode, Chitta makes you wait this long first. The pause gives
 			you a moment to reconsider before distractions come back.
 		</p>
 		<div class="mt-1 flex flex-wrap items-center gap-3">

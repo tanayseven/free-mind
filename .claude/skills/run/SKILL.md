@@ -1,12 +1,12 @@
 ---
 name: run
-description: "Use this skill to build or run the free-mind project. Covers: running the Tauri app in dev mode and building the desktop bundle."
+description: "Use this skill to build or run the chitta project. Covers: running the Tauri app in dev mode and building the desktop bundle."
 compatibility: "Linux, macOS, Windows with mise (Rust, Node, Tauri CLI v2)"
 ---
 
-# Free Mind — Build & Run
+# Chitta — Build & Run
 
-Free Mind is a Tauri v2 desktop app: a SvelteKit frontend inside a native
+Chitta is a Tauri v2 desktop app: a SvelteKit frontend inside a native
 webview, with a Rust backend in `src-tauri/`.
 
 ## First-time setup

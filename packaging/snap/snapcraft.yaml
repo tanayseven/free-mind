@@ -1,17 +1,17 @@
 # Snap repackaged from the .deb that `tauri build` produces. The release
-# workflow copies the deb next to this file as free-mind.deb and replaces
+# workflow copies the deb next to this file as chitta.deb and replaces
 # {{VERSION}}.
 #
 # Classic confinement because the one-time daemon install runs pkexec, writes
 # to /usr/local and /etc/systemd and the daemon edits /etc/hosts; a strictly
 # confined snap can do none of that. Classic snaps need a manual review before
 # the Snap Store accepts them.
-name: free-mind
+name: chitta
 base: core22
 version: '{{VERSION}}'
 summary: Block distracting websites and stay focused
 description: |
-  Free Mind blocks distracting websites by editing the system hosts file
+  Chitta blocks distracting websites by editing the system hosts file
   through a small privileged helper, installed once with a single admin
   prompt. It works offline and collects no data.
 license: Proprietary
@@ -19,14 +19,14 @@ grade: stable
 confinement: classic
 
 apps:
-  free-mind:
-    command: usr/bin/free-mind
-    desktop: usr/share/applications/Free Mind.desktop
+  chitta:
+    command: usr/bin/chitta
+    desktop: usr/share/applications/Chitta.desktop
 
 parts:
-  free-mind:
+  chitta:
     plugin: dump
-    source: free-mind.deb
+    source: chitta.deb
     source-type: deb
     # Points the binary at the libraries staged in the snap, since classic
     # snaps otherwise load the host's.

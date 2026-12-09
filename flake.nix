@@ -1,5 +1,5 @@
 {
-  description = "Free Mind: block distracting websites and stay focused";
+  description = "Chitta: block distracting websites and stay focused";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -14,11 +14,11 @@
     in
     {
       packages = forAllSystems (pkgs: rec {
-        free-mind = pkgs.callPackage ./packaging/nix/package.nix { };
-        default = free-mind;
+        chitta = pkgs.callPackage ./packaging/nix/package.nix { };
+        default = chitta;
       });
 
-      # NixOS module: services.free-mind.{enable,user}.
+      # NixOS module: services.chitta.{enable,user}.
       nixosModules.default = import ./packaging/nix/module.nix self;
     };
 }

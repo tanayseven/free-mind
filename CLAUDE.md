@@ -1,8 +1,8 @@
-# Free Mind — CLAUDE.md
+# Chitta — CLAUDE.md
 
 ## Project Overview
 
-**Free Mind** is a cross-platform desktop app that blocks distracting websites and helps users stay focused.
+**Chitta** is a cross-platform desktop app that blocks distracting websites and helps users stay focused.
 
 **Key traits:** offline-only, zero data collection. Websites are blocked by editing the system hosts file through a privileged helper daemon, installed once with a single admin prompt. Website list and settings persistence are still in-memory stubs.
 
@@ -31,34 +31,34 @@ Daemon (same binary with `--daemon`, root / LocalSystem)
 
 - **AppImage:** the daemon is a copy of the AppImage itself (`$APPIMAGE`), not the inner binary, which needs the bundled libraries. Every service definition sets `APPIMAGE_EXTRACT_AND_RUN=1` so it runs as root without FUSE.
 - **Linux init system:** the elevated script detects what is running: systemd (`/run/systemd/system`), else OpenRC (`openrc-run`), else runit (`/etc/sv` + `/var/service`), else Slackware rc (`/etc/rc.d/rc.M`).
-- **Package-managed daemon:** if `/etc/free-mind/managed-daemon` exists (the NixOS module writes it), the app treats the daemon as installed and current, and only pings it.
+- **Package-managed daemon:** if `/etc/chitta/managed-daemon` exists (the NixOS module writes it), the app treats the daemon as installed and current, and only pings it.
 - **macOS `.pkg`:** its `postinstall` installs the daemon at install time, so the app skips its own prompt.
 
 | OS | Binary | Service | Socket |
 |----|--------|---------|--------|
-| macOS | `/Library/PrivilegedHelperTools/tech.tanay.free-mind.daemon` | `/Library/LaunchDaemons/tech.tanay.free-mind.daemon.plist` | `/var/run/tech.tanay.free-mind.sock` (mode 0600, owned by installing user) |
-| Linux | `/usr/local/libexec/free-mind/free-mind-daemon` | `free-mind-daemon` (systemd unit, OpenRC `/etc/init.d`, runit `/etc/sv`, or Slackware `/etc/rc.d/rc.free-mind-daemon`) | `/run/tech.tanay.free-mind.sock` (same) |
-| FreeBSD | `/usr/local/libexec/free-mind/free-mind-daemon` | `/usr/local/etc/rc.d/free_mind_daemon` (`daemon(8)`) | `/var/run/tech.tanay.free-mind.sock` (same) |
-| Windows | `C:\Program Files\Free Mind\free-mind-daemon.exe` | `FreeMindDaemon` service | `\\.\pipe\tech.tanay.free-mind` (authenticated users) |
+| macOS | `/Library/PrivilegedHelperTools/tech.tanay.chitta.daemon` | `/Library/LaunchDaemons/tech.tanay.chitta.daemon.plist` | `/var/run/tech.tanay.chitta.sock` (mode 0600, owned by installing user) |
+| Linux | `/usr/local/libexec/chitta/chitta-daemon` | `chitta-daemon` (systemd unit, OpenRC `/etc/init.d`, runit `/etc/sv`, or Slackware `/etc/rc.d/rc.chitta-daemon`) | `/run/tech.tanay.chitta.sock` (same) |
+| FreeBSD | `/usr/local/libexec/chitta/chitta-daemon` | `/usr/local/etc/rc.d/chitta_daemon` (`daemon(8)`) | `/var/run/tech.tanay.chitta.sock` (same) |
+| Windows | `C:\Program Files\Chitta\chitta-daemon.exe` | `ChittaDaemon` service | `\\.\pipe\tech.tanay.chitta` (authenticated users) |
 
 Uninstall:
 
 ```bash
 # macOS
-sudo launchctl bootout system/tech.tanay.free-mind.daemon
-sudo rm /Library/LaunchDaemons/tech.tanay.free-mind.daemon.plist /Library/PrivilegedHelperTools/tech.tanay.free-mind.daemon
+sudo launchctl bootout system/tech.tanay.chitta.daemon
+sudo rm /Library/LaunchDaemons/tech.tanay.chitta.daemon.plist /Library/PrivilegedHelperTools/tech.tanay.chitta.daemon
 # Linux (systemd)
-sudo systemctl disable --now free-mind-daemon && sudo rm /etc/systemd/system/free-mind-daemon.service /usr/local/libexec/free-mind/free-mind-daemon
+sudo systemctl disable --now chitta-daemon && sudo rm /etc/systemd/system/chitta-daemon.service /usr/local/libexec/chitta/chitta-daemon
 # Linux (OpenRC)
-sudo rc-service free-mind-daemon stop; sudo rc-update del free-mind-daemon; sudo rm /etc/init.d/free-mind-daemon /usr/local/libexec/free-mind/free-mind-daemon
+sudo rc-service chitta-daemon stop; sudo rc-update del chitta-daemon; sudo rm /etc/init.d/chitta-daemon /usr/local/libexec/chitta/chitta-daemon
 # Linux (runit)
-sudo rm /var/service/free-mind-daemon; sudo rm -r /etc/sv/free-mind-daemon /usr/local/libexec/free-mind/free-mind-daemon
-# Linux (Slackware): also delete the rc.free-mind-daemon line from /etc/rc.d/rc.local
-sudo /etc/rc.d/rc.free-mind-daemon stop; sudo rm /etc/rc.d/rc.free-mind-daemon /usr/local/libexec/free-mind/free-mind-daemon
+sudo rm /var/service/chitta-daemon; sudo rm -r /etc/sv/chitta-daemon /usr/local/libexec/chitta/chitta-daemon
+# Linux (Slackware): also delete the rc.chitta-daemon line from /etc/rc.d/rc.local
+sudo /etc/rc.d/rc.chitta-daemon stop; sudo rm /etc/rc.d/rc.chitta-daemon /usr/local/libexec/chitta/chitta-daemon
 # FreeBSD
-sudo service free_mind_daemon stop; sudo sysrc -x free_mind_daemon_enable; sudo rm /usr/local/etc/rc.d/free_mind_daemon /usr/local/libexec/free-mind/free-mind-daemon
+sudo service chitta_daemon stop; sudo sysrc -x chitta_daemon_enable; sudo rm /usr/local/etc/rc.d/chitta_daemon /usr/local/libexec/chitta/chitta-daemon
 # Windows (admin PowerShell)
-Stop-Service FreeMindDaemon; sc.exe delete FreeMindDaemon; Remove-Item "C:\Program Files\Free Mind" -Recurse
+Stop-Service ChittaDaemon; sc.exe delete ChittaDaemon; Remove-Item "C:\Program Files\Chitta" -Recurse
 ```
 
 ### Frontend ↔ Rust bindings
@@ -70,7 +70,7 @@ Rust commands live in `src-tauri/src/lib.rs`:
 | Command | Behaviour |
 |---------|-----------|
 | `connect_to_daemon` | Pings the daemon; `""` = connected, `"Error: …"` = not installed / outdated / unreachable |
-| `check_blocking` | Reads the hosts file for the Free Mind block (no IPC; polled every 100ms) |
+| `check_blocking` | Reads the hosts file for the Chitta block (no IPC; polled every 100ms) |
 | `check_daemon_installed` | Whether the daemon binary exists at its install path |
 | `install_and_start_daemon` | One-time elevated install; waits for the daemon to answer |
 | `send_block_list(list)` | Validates and stores comma-separated domains in memory, adding `www.` variants |
@@ -170,10 +170,10 @@ npm run test      # Vitest tests
 | Linux (x64 + ARM64) | `.txz` (Slackware), `.xbps` (Void) | `linux-repack` job: repackages the `.deb` (`packaging/slackware/`, `packaging/void/`) |
 | FreeBSD (x64) | `.pkg` | `freebsd` job: source build in a VM (`packaging/freebsd/package.sh`). Unofficial Tauri platform, so `continue-on-error`. |
 | Windows (x64 + ARM64) | `.msi`, NSIS `.exe`, portable `.zip` | `build` job |
-| Windows (x64 + ARM64) | `.msix` | `msix` job: packs `free-mind.exe` with `packaging/msix/AppxManifest.xml` using `makeappx` |
+| Windows (x64 + ARM64) | `.msix` | `msix` job: packs `chitta.exe` with `packaging/msix/AppxManifest.xml` using `makeappx` |
 | Windows | `.nupkg` (Chocolatey) | `chocolatey` job: `choco pack` on the filled-in manifest |
 | NixOS / Nix | flake (`flake.nix`, `packaging/nix/`) | `nix` job: only checks that it builds |
-| Package managers | `package-manifests.zip` | `manifests` job: `scripts/generate-manifests.sh` fills in `packaging/` templates (Homebrew cask, winget, Scoop, Chocolatey, MacPorts, Solus, AUR `free-mind` + `free-mind-bin` with `.SRCINFO`, Gentoo overlay) |
+| Package managers | `package-manifests.zip` | `manifests` job: `scripts/generate-manifests.sh` fills in `packaging/` templates (Homebrew cask, winget, Scoop, Chocolatey, MacPorts, Solus, AUR `chitta` + `chitta-bin` with `.SRCINFO`, Gentoo overlay) |
 
 The jobs after `build` use `gh release upload` to add their files to the same draft release. The package-manager manifests are submitted by hand, as are the `.snap` (Snap Store) and `.msix` (Microsoft Store).
 
@@ -182,8 +182,8 @@ The jobs after `build` use `gh release upload` to add their files to the same dr
 NixOS users add the flake input and enable the module:
 
 ```nix
-imports = [ free-mind.nixosModules.default ];
-services.free-mind = { enable = true; user = "alice"; };
+imports = [ chitta.nixosModules.default ];
+services.chitta = { enable = true; user = "alice"; };
 ```
 
 #### Signing secrets
@@ -216,7 +216,7 @@ Uninstalling the app through most package managers (MSIX, `pacman -R`, etc.) lea
 | File | Role |
 |------|------|
 | `src-tauri/src/lib.rs` | Tauri app setup + command handlers |
-| `src-tauri/src/main.rs` | Binary entry point → `daemon::run()` with `--daemon`, else `free_mind_lib::run()` |
+| `src-tauri/src/main.rs` | Binary entry point → `daemon::run()` with `--daemon`, else `chitta_lib::run()` |
 | `src-tauri/src/daemon.rs` | Privileged daemon: socket server + Windows service glue |
 | `src-tauri/src/ipc.rs` | App ↔ daemon message types and client |
 | `src-tauri/src/install.rs` | One-time elevated daemon install per OS |
@@ -240,7 +240,7 @@ Uninstalling the app through most package managers (MSIX, `pacman -R`, etc.) lea
 | `packaging/install-tree.sh` | Installs a source-built binary + `.desktop` + icons (Alpine, AUR source, Solus, FreeBSD) |
 | `packaging/*/` | One directory per format; `{{PLACEHOLDER}}` values are filled in by the release workflow |
 | `scripts/generate-manifests.sh` | Fills the package-manager templates with the release's checksums |
-| `flake.nix`, `packaging/nix/` | Nix package and NixOS module (`services.free-mind`) |
+| `flake.nix`, `packaging/nix/` | Nix package and NixOS module (`services.chitta`) |
 | `data/default-blocklist.json` | Default categorized block list (data, not yet wired up) |
 
 ---

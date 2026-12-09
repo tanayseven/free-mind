@@ -1,15 +1,15 @@
 #!/bin/sh
-# Installs the Free Mind daemon as part of the .pkg, so the app doesn't need
+# Installs the Chitta daemon as part of the .pkg, so the app doesn't need
 # its own admin prompt on first launch. The helper is a byte-for-byte copy of
 # the app binary, which is what install::is_current() checks.
 # Keep the plist in sync with run_elevated_install in src-tauri/src/install.rs.
 set -e
 
-LABEL=tech.tanay.free-mind.daemon
+LABEL=tech.tanay.chitta.daemon
 HELPER=/Library/PrivilegedHelperTools/$LABEL
 PLIST=/Library/LaunchDaemons/$LABEL.plist
 # $2 is the install location (/Applications).
-APP_BIN="$2/Free Mind.app/Contents/MacOS/free-mind"
+APP_BIN="$2/Chitta.app/Contents/MacOS/chitta"
 
 # The daemon's socket belongs to the user at the console. With nobody logged
 # in (e.g. a headless `installer` run), leave it to the app's own install.
@@ -40,7 +40,7 @@ cat >"$PLIST" <<PLIST
     </array>
     <key>RunAtLoad</key><true/>
     <key>KeepAlive</key><true/>
-    <key>StandardErrorPath</key><string>/var/log/free-mind-daemon.log</string>
+    <key>StandardErrorPath</key><string>/var/log/chitta-daemon.log</string>
 </dict>
 </plist>
 PLIST

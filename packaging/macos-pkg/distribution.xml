@@ -2,14 +2,14 @@
 <!-- productbuild distribution for the macOS .pkg. The release workflow
      replaces {{VERSION}}. -->
 <installer-gui-script minSpecVersion="2">
-    <title>Free Mind</title>
+    <title>Chitta</title>
     <options customize="never" require-scripts="true" hostArchitectures="arm64,x86_64" />
     <domains enable_localSystem="true" />
     <choices-outline>
-        <line choice="tech.tanay.free-mind" />
+        <line choice="tech.tanay.chitta" />
     </choices-outline>
-    <choice id="tech.tanay.free-mind" visible="false">
-        <pkg-ref id="tech.tanay.free-mind" />
+    <choice id="tech.tanay.chitta" visible="false">
+        <pkg-ref id="tech.tanay.chitta" />
     </choice>
-    <pkg-ref id="tech.tanay.free-mind" version="{{VERSION}}" onConclusion="none">free-mind-component.pkg</pkg-ref>
+    <pkg-ref id="tech.tanay.chitta" version="{{VERSION}}" onConclusion="none">chitta-component.pkg</pkg-ref>
 </installer-gui-script>

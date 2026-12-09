@@ -26,7 +26,7 @@ test: ## Run frontend tests
 
 .PHONY: dev build build-frontend icons lint check test help
 help: ## Show this help
-	@echo "Free Mind Makefile"
+	@echo "Chitta Makefile"
 	@echo ""
 	@echo "Usage: make [target]"
 	@echo ""
