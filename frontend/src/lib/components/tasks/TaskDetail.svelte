@@ -28,6 +28,7 @@
 	import { formatDuration } from '$lib/format';
 	import { navigate } from '$lib/navigate';
 	import ResumeCard from '$lib/components/focus/ResumeCard.svelte';
+	import TaskReminders from './TaskReminders.svelte';
 
 	let {
 		taskId,
@@ -365,6 +366,10 @@
 				<p class="text-xs {due.past ? 'text-attention' : 'text-muted-foreground'}">{due.text}</p>
 			{/if}
 		</div>
+
+		{#key task.id}
+			<TaskReminders taskId={task.id} />
+		{/key}
 
 		<label class="flex flex-col gap-1">
 			<span class={label}>Notes on this task</span>

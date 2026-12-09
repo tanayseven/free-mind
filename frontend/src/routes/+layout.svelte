@@ -20,6 +20,7 @@
 	import { blocking } from '$lib/blocking.svelte';
 	import { changes } from '$lib/changes.svelte';
 	import { focus } from '$lib/focus.svelte';
+	import { dayPlan } from '$lib/plan.svelte';
 	import { localToday } from '$lib/dates';
 	import { createChordHandler, destinations, isActive, isTyping } from '$lib/navigation';
 	import StatusDot from '$lib/components/modes/StatusDot.svelte';
@@ -92,6 +93,7 @@
 		appearance.init();
 		blocking.load();
 		focus.load(true);
+		dayPlan.load();
 
 		// The tray asks the window to open a page (e.g. blocking settings).
 		let unlisten: (() => void) | undefined;

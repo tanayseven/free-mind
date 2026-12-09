@@ -7,6 +7,7 @@
 	import { changes } from '$lib/changes.svelte';
 	import { localToday } from '$lib/dates';
 	import { focus } from '$lib/focus.svelte';
+	import { dayPlan } from '$lib/plan.svelte';
 	import { PRESETS } from '$lib/focus';
 	import { attempt } from '$lib/toast.svelte';
 	import ResumeCard from './ResumeCard.svelte';
@@ -18,6 +19,11 @@
 	let selected = $state<string>(SOMETHING_ELSE);
 	let objective = $state('');
 	let minutes = $state<number | null>(25);
+	let chosen = $state(false);
+	// A low-energy day starts with the shortest session (FR-03.6).
+	$effect(() => {
+		if (!chosen) minutes = dayPlan.low ? 10 : 25;
+	});
 	let custom = $state(false);
 	let customMinutes = $state(30);
 	let blockSites = $state(false);
@@ -43,7 +49,10 @@
 				const task = await attempt(() => GetTask(wanted));
 				if (task) today.unshift(task);
 			}
-			tasks = today;
+			// The day's priorities first, in their order.
+			const order = untrack(() => dayPlan.taskIds);
+			const rank = (t: Task) => (order.includes(t.id) ? order.indexOf(t.id) : order.length);
+			tasks = today.sort((a, b) => rank(a) - rank(b));
 			if (wanted) selected = wanted;
 			else if (untrack(() => selected) === SOMETHING_ELSE && today.length) selected = today[0].id;
 		})();
@@ -133,6 +142,7 @@
 					class="{choice} {!custom && minutes === preset.minutes ? on : off}"
 					onclick={() => {
 						custom = false;
+						chosen = true;
 						minutes = preset.minutes;
 					}}>{preset.label}</button
 				>

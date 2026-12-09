@@ -88,8 +88,10 @@ const COLUMNS: &str = "id, title, description, status, priority, project_id, nex
 
 /// Open, not archived, not deleted.
 const OPEN: &str = "deleted_at IS NULL AND archived_at IS NULL AND status != 'done'";
-/// `?1` is today's local date.
-const IS_TODAY: &str = "(status = 'doing' OR due_date <= ?1 OR deferred_until <= ?1)";
+/// `?1` is today's local date. Includes the day's chosen priorities.
+const IS_TODAY: &str = "(status = 'doing' OR due_date <= ?1 OR deferred_until <= ?1
+    OR id IN (SELECT i.task_id FROM daily_plan_items i JOIN daily_plans p ON p.id = i.plan_id
+        WHERE p.local_date = ?1 AND i.deleted_at IS NULL AND p.deleted_at IS NULL))";
 const IS_UPCOMING: &str = "(due_date > ?1 OR deferred_until > ?1)";
 const PRIORITY_ORDER: &str =
     "CASE priority WHEN 'high' THEN 0 WHEN 'medium' THEN 1 WHEN 'low' THEN 2 ELSE 1 END";

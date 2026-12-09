@@ -284,7 +284,34 @@ action → start session → save context → retrieve resume card*, surviving a
 Done when: the four PRD scenarios 14.1–14.3 pass as Playwright tests against the dev build, and killing
 the app mid-session (`kill -9`) then relaunching restores the session with the correct elapsed time.
 
-### Phase 3 — Daily planning, low energy, reminders (≈ 1 week, desktop)
+### Phase 3 — Daily planning, low energy, reminders (≈ 1 week, desktop) — ✅ built
+
+Built as planned, apart from these points:
+
+- **Plan my day** is on Home. A day holds up to five priorities, and the copy suggests three. Chosen
+  priorities join the Today view. Reordering works by drag, or with up/down buttons for keyboard use.
+- **Carry-over:** the open priorities from the last planned day appear under "Still open"
+  ("From yesterday"). They are offered again, not added automatically, and nothing records them as
+  missed.
+- **Suggestions** are ranked in Rust (`db/planning.rs`) on these factors: due date, already started,
+  priority, a project with activity this week, small size and interest. Each suggestion shows its
+  reasons in plain words. "Not today" swaps a suggestion for the next one.
+- **Low energy** keeps only small steps: an estimate of 15 minutes or less, or a written next
+  action. It weights interest more. On Home it hides the counts and blocking panels and shows only
+  one resume card. On Focus it starts with the 10-minute preset.
+- **Reflection** is offered on Home after a set time (17:00 by default) on days with a plan. "Not
+  today" hides it for that day. Planning notes and reflections are searchable, and the journal
+  shows each day's plan.
+- **Reminders** are attached to tasks. `scheduler.rs` checks every 30 seconds against the wall
+  clock, so a reminder missed while Chitta was closed fires once at the next start. Reminders for
+  tasks that are already done are skipped. Due dates give one note around 09:00 on days something
+  is due, not one per task.
+- **Notification settings:** each kind can be turned off in Settings (focus end, reminders, due
+  today, reflection). A kind that's turned off still marks its notices as delivered, so turning it
+  back on doesn't release a backlog.
+- Scenario 14.4 is a Vitest browser test against the in-memory fake
+  (`components/planning/low-energy.svelte.spec.ts`).
+
 
 The PRD puts planning in the MVP but no phase covers it, so it gets its own phase before Android:
 

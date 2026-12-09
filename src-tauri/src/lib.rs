@@ -6,13 +6,15 @@ mod focus;
 mod hosts;
 mod install;
 mod ipc;
+mod scheduler;
 mod timer;
 mod tray;
 
 use tauri::Manager;
 
 use commands::{
-    app, blocking as block, data, focus as focus_cmd, inbox, notes, projects, settings, tasks,
+    app, blocking as block, data, focus as focus_cmd, inbox, notes, planning, projects, settings,
+    tasks,
 };
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -35,6 +37,7 @@ pub fn run() {
             app.manage(timer::FocusTimer::default());
             app.state::<timer::FocusTimer>()
                 .schedule(app.handle(), open.as_ref());
+            scheduler::start(app.handle());
             tray::create(app.handle())?;
             Ok(())
         })
@@ -56,6 +59,8 @@ pub fn run() {
             block::save_blocked_websites,
             settings::load_settings,
             settings::save_settings,
+            settings::load_preferences,
+            settings::save_preferences,
             app::set_status_icon,
             app::environment,
             inbox::capture,
@@ -112,6 +117,19 @@ pub fn run() {
             focus_cmd::catch_distraction,
             focus_cmd::list_distractions,
             focus_cmd::review_distraction,
+            planning::get_plan,
+            planning::set_plan_energy,
+            planning::set_plan_note,
+            planning::set_reflection,
+            planning::dismiss_reflection,
+            planning::add_priority,
+            planning::remove_priority,
+            planning::reorder_priorities,
+            planning::carry_over,
+            planning::suggest_tasks,
+            planning::create_reminder,
+            planning::task_reminders,
+            planning::delete_reminder,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
-	import { GetJournal, SaveJournal, ListJournal, type Note } from '$lib/api';
+	import { GetJournal, GetPlan, SaveJournal, ListJournal, type Note, type Plan } from '$lib/api';
 	import { createAutosave } from '$lib/autosave.svelte';
 	import { changes } from '$lib/changes.svelte';
 	import { addDays, localToday, longDate } from '$lib/dates';
@@ -11,6 +11,8 @@
 	let body = $state('');
 	let loadedDate = $state<string | null>(null);
 	let recent = $state<Note[]>([]);
+	/** That day's plan, shown under the entry. */
+	let plan = $state<Plan | null>(null);
 	const today = localToday();
 
 	const autosave = createAutosave(async () => {
@@ -26,6 +28,7 @@
 			const entry = await GetJournal(d).catch(() => null);
 			body = entry?.body ?? '';
 			loadedDate = d;
+			plan = await GetPlan(d).catch(() => null);
 			recent = await ListJournal(14).catch(() => []);
 		});
 	});
@@ -67,6 +70,31 @@
 			placeholder="What happened, what you noticed, what's on your mind. A line is enough."
 			class="min-h-60 flex-1 resize-none bg-transparent text-sm leading-relaxed outline-none placeholder:text-muted-foreground"
 		></textarea>
+		{#if plan && (plan.items.length || plan.planningNote || plan.reflection)}
+			<section
+				aria-label="Plan for {longDate(date)}"
+				class="flex flex-col gap-2 border-t border-border/50 pt-3 text-sm"
+			>
+				{#if plan.items.length}
+					<h3 class="text-xs font-medium text-muted-foreground">Priorities</h3>
+					<ul class="flex flex-col gap-0.5">
+						{#each plan.items as item (item.task.id)}
+							<li class={item.task.status === 'done' ? 'text-muted-foreground line-through' : ''}>
+								{item.task.title}
+							</li>
+						{/each}
+					</ul>
+				{/if}
+				{#if plan.planningNote}
+					<h3 class="text-xs font-medium text-muted-foreground">Note for the day</h3>
+					<p class="whitespace-pre-wrap">{plan.planningNote}</p>
+				{/if}
+				{#if plan.reflection}
+					<h3 class="text-xs font-medium text-muted-foreground">Reflection</h3>
+					<p class="whitespace-pre-wrap">{plan.reflection}</p>
+				{/if}
+			</section>
+		{/if}
 	</div>
 	<aside
 		aria-label="Recent entries"

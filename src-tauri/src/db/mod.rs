@@ -8,7 +8,9 @@ pub mod export;
 pub mod focus;
 pub mod inbox;
 pub mod notes;
+pub mod planning;
 pub mod projects;
+pub mod reminders;
 pub mod search;
 pub mod settings;
 pub mod tasks;
@@ -26,6 +28,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../../migrations/0001_init.sql"),
     include_str!("../../migrations/0002_external_brain.sql"),
     include_str!("../../migrations/0003_focus.sql"),
+    include_str!("../../migrations/0004_planning.sql"),
 ];
 
 /// Errors from repository functions.

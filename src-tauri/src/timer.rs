@@ -13,6 +13,7 @@ use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_notification::NotificationExt;
 
 use crate::db::focus::Session;
+use crate::db::{settings, Db};
 
 /// The longest the thread sleeps before checking the clock again.
 const STEP: Duration = Duration::from_secs(15);
@@ -62,6 +63,14 @@ impl FocusTimer {
 
 fn notify(app: &AppHandle, session_id: &str, what: &str) {
     let _ = app.emit("focus-due", session_id);
+    let wanted = app
+        .state::<Db>()
+        .with(|c| settings::preferences(c))
+        .map(|p| p.notify_focus)
+        .unwrap_or(true);
+    if !wanted {
+        return;
+    }
     let result = app
         .notification()
         .builder()

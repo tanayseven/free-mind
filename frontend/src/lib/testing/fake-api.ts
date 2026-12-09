@@ -3,7 +3,12 @@
 // It follows the Rust rules that the workflows depend on, not every detail.
 
 import type {
+	CarryOver as Carried,
 	ContextInput,
+	Energy,
+	Plan,
+	Preferences,
+	Suggestion,
 	Distraction,
 	EndReason,
 	ResumeCard,
@@ -20,9 +25,19 @@ export interface FakeState {
 	contexts: SessionContext[];
 	distractions: Distraction[];
 	inbox: string[];
+	plan: Plan | null;
+	carried: Carried | null;
 }
 
-export const db: FakeState = { tasks: [], sessions: [], contexts: [], distractions: [], inbox: [] };
+export const db: FakeState = {
+	tasks: [],
+	sessions: [],
+	contexts: [],
+	distractions: [],
+	inbox: [],
+	plan: null,
+	carried: null
+};
 
 let nextId = 1;
 const id = () => String(nextId++);
@@ -33,6 +48,8 @@ export function reset(tasks: Partial<Task>[] = []) {
 	db.contexts = [];
 	db.distractions = [];
 	db.inbox = [];
+	db.plan = null;
+	db.carried = null;
 	db.tasks = tasks.map((t) => ({
 		id: id(),
 		title: 'Task',
@@ -219,4 +236,99 @@ export async function StartBlocking() {}
 export async function StopBlocking() {}
 export async function CheckBlocking() {
 	return false;
+}
+
+// Planning: one plan, for whatever date is asked.
+
+function plan(date: string): Plan {
+	db.plan ??= {
+		id: id(),
+		localDate: date,
+		planningNote: null,
+		reflection: null,
+		energy: null,
+		reflectionDismissedAt: null,
+		items: []
+	};
+	return db.plan;
+}
+
+const copy = () => structuredClone(db.plan as Plan);
+
+export async function GetPlan() {
+	return db.plan ? copy() : null;
+}
+
+export async function SetPlanEnergy(date: string, energy: Energy | null) {
+	plan(date).energy = energy;
+	return copy();
+}
+
+export async function SetPlanNote(date: string, note: string) {
+	plan(date).planningNote = note.trim() || null;
+	return copy();
+}
+
+export async function SetReflection(date: string, text: string) {
+	plan(date).reflection = text.trim() || null;
+	return copy();
+}
+
+export async function DismissReflection(date: string) {
+	plan(date).reflectionDismissedAt = now();
+	return copy();
+}
+
+export async function AddPriority(date: string, taskId: string, carriedFrom: string | null) {
+	const p = plan(date);
+	if (!p.items.some((i) => i.task.id === taskId)) {
+		p.items.push({ task: task(taskId), carriedFromDate: carriedFrom });
+	}
+	if (db.carried) db.carried.tasks = db.carried.tasks.filter((t) => t.id !== taskId);
+	return copy();
+}
+
+export async function RemovePriority(date: string, taskId: string) {
+	plan(date).items = plan(date).items.filter((i) => i.task.id !== taskId);
+	return copy();
+}
+
+export async function ReorderPriorities(date: string, taskIds: string[]) {
+	const p = plan(date);
+	p.items = taskIds.map((tid) => p.items.find((i) => i.task.id === tid)!);
+	return copy();
+}
+
+export async function CarryOver() {
+	return db.carried?.tasks.length ? structuredClone(db.carried) : null;
+}
+
+/** Like Rust: low energy keeps only small steps (≤ 15 min or a next action). */
+export async function SuggestTasks(_date: string, energy: Energy | null, limit: number) {
+	const planned = db.plan?.items.map((i) => i.task.id) ?? [];
+	return db.tasks
+		.filter((t) => t.status !== 'done' && !planned.includes(t.id))
+		.filter(
+			(t) =>
+				energy !== 'low' ||
+				(t.estimatedMinutes !== null && t.estimatedMinutes <= 15) ||
+				t.nextAction !== null
+		)
+		.slice(0, limit)
+		.map(
+			(task): Suggestion => ({
+				task,
+				reasons: task.estimatedMinutes !== null && task.estimatedMinutes <= 15 ? ['small'] : []
+			})
+		);
+}
+
+export async function LoadPreferences(): Promise<Preferences> {
+	return {
+		notifyFocus: true,
+		notifyReminders: true,
+		notifyDue: true,
+		reflectionPrompt: true,
+		reflectionAfter: '17:00'
+	};
 }

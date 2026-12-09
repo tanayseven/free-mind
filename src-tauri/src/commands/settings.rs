@@ -36,3 +36,17 @@ pub fn save_settings(db: State<'_, Db>, settings: AppSettings) -> Result<(), Str
         tx.commit()
     })
 }
+
+#[tauri::command]
+pub fn load_preferences(db: State<'_, Db>) -> Result<store::Preferences, String> {
+    db.with(|c| store::preferences(c))
+}
+
+#[tauri::command]
+pub fn save_preferences(db: State<'_, Db>, preferences: store::Preferences) -> Result<(), String> {
+    let valid = chrono::NaiveTime::parse_from_str(&preferences.reflection_after, "%H:%M").is_ok();
+    if !valid {
+        return Err("The reflection time must look like 17:00".into());
+    }
+    db.with(|c| store::set_preferences(c, &preferences, &db::now()))
+}

@@ -1,6 +1,7 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { ShieldCheck, Inbox, Sun, Target } from '@lucide/svelte';
+	import { ShieldCheck, Inbox, Sun, Target, ListChecks } from '@lucide/svelte';
 	import {
 		RecentResumeCards,
 		TaskCounts,
@@ -14,6 +15,11 @@
 	import { sessionLabel } from '$lib/focus';
 	import BlockingSummary from '$lib/components/shell/BlockingSummary.svelte';
 	import ResumeCard from '$lib/components/focus/ResumeCard.svelte';
+	import { dayPlan } from '$lib/plan.svelte';
+	import DayPlanner from '$lib/components/planning/DayPlanner.svelte';
+	import EnergyPicker from '$lib/components/planning/EnergyPicker.svelte';
+	import Priorities from '$lib/components/planning/Priorities.svelte';
+	import Reflection from '$lib/components/planning/Reflection.svelte';
 
 	let counts = $state<Counts | null>(null);
 	let cards = $state<Card[]>([]);
@@ -27,10 +33,24 @@
 		RecentResumeCards(3)
 			.then((c) => (cards = c))
 			.catch(() => {});
+		untrack(() => dayPlan.load());
 	});
 
-	// The task in the open session has its own card at the top.
-	const resumable = $derived(cards.filter((c) => c.taskId !== focus.session?.taskId));
+	let planning = $state(false);
+	const planned = $derived((dayPlan.plan?.items.length ?? 0) > 0);
+	// Checked each minute, so the reflection appears at its time.
+	let now = $state(new Date());
+	$effect(() => {
+		const tick = setInterval(() => (now = new Date()), 60_000);
+		return () => clearInterval(tick);
+	});
+	const reflect = $derived(!planning && dayPlan.wantsReflection(now));
+
+	// The task in the open session has its own card at the top. A low-energy
+	// day shows one card at most, and hides the secondary panels (FR-03.6).
+	const resumable = $derived(
+		cards.filter((c) => c.taskId !== focus.session?.taskId).slice(0, dayPlan.low ? 1 : 3)
+	);
 
 	const card = 'flex items-start gap-3 rounded-lg border border-border/60 p-4';
 	const link =
@@ -63,6 +83,47 @@
 		</section>
 	{/if}
 
+	{#if planning || (dayPlan.loaded && !planned && !focus.session)}
+		{#if planning}
+			<DayPlanner ondone={() => (planning = false)} />
+		{:else}
+			<section class={card}>
+				<ListChecks class="mt-0.5 size-5 shrink-0 text-primary" strokeWidth={1.5} />
+				<div class="flex flex-col gap-2">
+					<h2 class="text-sm font-semibold">Plan my day</h2>
+					<p class="text-sm text-muted-foreground">
+						Pick a few things that matter today. It takes a minute, and you can skip it.
+					</p>
+					<button
+						class="inline-flex h-8 w-fit items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+						onclick={() => (planning = true)}>Plan my day</button
+					>
+				</div>
+			</section>
+		{/if}
+	{:else if planned}
+		<section class="flex flex-col gap-3" aria-labelledby="priorities-heading">
+			<div class="flex items-center gap-3">
+				<h2 id="priorities-heading" class="text-sm font-semibold">Today's priorities</h2>
+				<button
+					class="ml-auto text-xs text-muted-foreground hover:text-foreground"
+					onclick={() => (planning = true)}>Change plan</button
+				>
+			</div>
+			<Priorities />
+			{#if dayPlan.plan?.planningNote}
+				<p class="text-sm whitespace-pre-wrap text-muted-foreground">
+					{dayPlan.plan.planningNote}
+				</p>
+			{/if}
+			<EnergyPicker />
+		</section>
+	{/if}
+
+	{#if reflect}
+		<Reflection />
+	{/if}
+
 	{#if resumable.length}
 		<section class="flex flex-col gap-3" aria-labelledby="resume-heading">
 			<h2 id="resume-heading" class="text-sm font-semibold">Pick up where you left off</h2>
@@ -70,7 +131,7 @@
 				<ResumeCard card={c} showTitle onchanged={() => changes.bump()} />
 			{/each}
 		</section>
-	{:else if !focus.session}
+	{:else if !focus.session && planned}
 		<section class={card}>
 			<Target class="mt-0.5 size-5 shrink-0 text-primary" strokeWidth={1.5} />
 			<div class="flex flex-col gap-1">
@@ -83,7 +144,7 @@
 		</section>
 	{/if}
 
-	{#if counts}
+	{#if counts && !dayPlan.low}
 		<div class="grid gap-3 sm:grid-cols-2">
 			<section class={card}>
 				<Sun class="mt-0.5 size-5 shrink-0 text-primary" strokeWidth={1.5} />
@@ -112,7 +173,7 @@
 		</div>
 	{/if}
 
-	{#if blocking.loaded}
+	{#if blocking.loaded && !dayPlan.low}
 		<section class={card}>
 			<ShieldCheck class="mt-0.5 size-5 shrink-0 text-primary" strokeWidth={1.5} />
 			<div class="flex flex-col gap-1">

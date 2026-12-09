@@ -4,6 +4,7 @@
 	import { appearance } from '$lib/appearance.svelte';
 	import About from '$lib/components/About.svelte';
 	import DataSettings from '$lib/components/DataSettings.svelte';
+	import NotificationSettings from '$lib/components/NotificationSettings.svelte';
 
 	const themes: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
 		{ value: 'system', label: 'System', icon: Monitor },
@@ -42,6 +43,8 @@
 			{/each}
 		</div>
 	</section>
+
+	<NotificationSettings />
 
 	<DataSettings />
 

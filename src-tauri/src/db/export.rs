@@ -23,6 +23,9 @@ const TABLES: &[(&str, &str)] = &[
     ("focus_sessions", "focusSessions"),
     ("session_contexts", "sessionContexts"),
     ("distractions", "distractions"),
+    ("daily_plans", "dailyPlans"),
+    ("daily_plan_items", "dailyPlanItems"),
+    ("reminders", "reminders"),
     ("blocked_websites", "blockedWebsites"),
 ];
 

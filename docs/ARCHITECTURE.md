@@ -29,7 +29,7 @@ Chitta app (user privileges)                         Blocking helper (root / Loc
 
 | Layer | Where | Rules |
 |-------|-------|-------|
-| UI | `frontend/src/routes/`, `frontend/src/lib/components/` | One route per destination (Home, Focus, Tasks, Memory, Insights, Settings). App-wide state lives in `*.svelte.ts` stores (`blocking`, `appearance`, `focus`), not in pages. |
+| UI | `frontend/src/routes/`, `frontend/src/lib/components/` | One route per destination (Home, Focus, Tasks, Memory, Insights, Settings). App-wide state lives in `*.svelte.ts` stores (`blocking`, `appearance`, `focus`, `plan`), not in pages. |
 | Bindings | `frontend/src/lib/api/` | One typed wrapper per command, one file per area. |
 | Commands | `src-tauri/src/commands/` | Thin: read Tauri state, call a module, return `Result<T, String>`. Commands that wait on the helper or an admin prompt are `async`. |
 | Modules | `src-tauri/src/*.rs` | Logic, independent of Tauri where possible so it can be unit tested. |
@@ -46,6 +46,8 @@ Chitta app (user privileges)                         Blocking helper (root / Loc
   hidden. The window only hides on close; the app quits from the tray. The focus deadline is
   `timer.rs`: a thread that wakes every 15 s to compare the wall clock with the deadline, so a
   laptop asleep at the deadline notifies on wake. Every session transition reschedules it.
+  Reminders work the same way: `scheduler.rs` checks every 30 s and delivers what is due through
+  `db::reminders::collect`, which marks each notice delivered so nothing repeats.
 - **Focus time** is never counted by a ticking timer. Sessions store timestamps, and elapsed time
   is worked out from them (`focus.rs` in Rust, `lib/focus.ts` for the face that ticks each
   second), so a crash, sleep or `kill -9` loses nothing. At startup an open session shows the

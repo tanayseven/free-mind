@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-**Chitta** is a cross-platform desktop app being built into an "ADHD operating system" for focus, planning, memory and task management (`docs/PRD.md`, plan in `docs/ROADMAP.md`). Today it has quick capture and an inbox, tasks with next actions, projects and areas, Markdown notes, a daily journal, offline full-text search, export, focus sessions with a distraction catcher and resume cards, and optional distraction blocking.
+**Chitta** is a cross-platform desktop app being built into an "ADHD operating system" for focus, planning, memory and task management (`docs/PRD.md`, plan in `docs/ROADMAP.md`). Today it has quick capture and an inbox, tasks with next actions, projects and areas, Markdown notes, a daily journal, offline full-text search, export, focus sessions with a distraction catcher and resume cards, daily planning with an optional energy level and reflection, reminders, and optional distraction blocking.
 
 **Key traits:** local-first, offline, zero data collection. Data lives in a SQLite file in the app data directory. Distraction blocking is opt-in: it edits the system hosts file through a privileged helper daemon, installed with a single admin prompt the first time the user turns blocking on.
 
@@ -23,10 +23,11 @@ Daemon (same binary with `--daemon`, root / LocalSystem)
     ↓ writes the hosts file (src-tauri/src/hosts.rs)
 ```
 
-- **Frontend**: SvelteKit built as a static SPA (`@sveltejs/adapter-static`), served inside the native webview. A sidebar layout (`routes/+layout.svelte`) with routes Home `/`, `/tasks` (inbox, views, projects; `?view=`, `?project=`, `?task=` select what's shown), `/memory` (notes and journal; `?note=`, `?tab=journal&date=`), `/focus` (setup, running session, wrap-up; `?task=` preselects a task), `/insights` (placeholder until its phase), and `/settings` + `/settings/blocking`. Pages are prerendered, so state lives in query parameters rather than dynamic routes; `lib/navigate.ts` opens a page with a query. `g` then a key (`h f t m i s`) jumps between them (`lib/navigation.ts`), `Cmd/Ctrl+K` opens Quick Capture and `/` opens search. Writes bump `lib/changes.svelte.ts` so lists reload; undoable actions show a toast (`lib/toast.svelte.ts`). App-wide state is in rune stores: `lib/blocking.svelte.ts` (helper phase, blocking state, website list, polling), `lib/focus.svelte.ts` (open session, ticking face, wrap-up, restart prompt) and `lib/appearance.svelte.ts` (theme).
+- **Frontend**: SvelteKit built as a static SPA (`@sveltejs/adapter-static`), served inside the native webview. A sidebar layout (`routes/+layout.svelte`) with routes Home `/` (plan my day, priorities, reflection, resume cards), `/tasks` (inbox, views, projects; `?view=`, `?project=`, `?task=` select what's shown), `/memory` (notes and journal; `?note=`, `?tab=journal&date=`), `/focus` (setup, running session, wrap-up; `?task=` preselects a task), `/insights` (placeholder until its phase), and `/settings` + `/settings/blocking`. Pages are prerendered, so state lives in query parameters rather than dynamic routes; `lib/navigate.ts` opens a page with a query. `g` then a key (`h f t m i s`) jumps between them (`lib/navigation.ts`), `Cmd/Ctrl+K` opens Quick Capture and `/` opens search. Writes bump `lib/changes.svelte.ts` so lists reload; undoable actions show a toast (`lib/toast.svelte.ts`). App-wide state is in rune stores: `lib/blocking.svelte.ts` (helper phase, blocking state, website list, polling), `lib/focus.svelte.ts` (open session, ticking face, wrap-up, restart prompt), `lib/plan.svelte.ts` (today's plan, energy, notification preferences) and `lib/appearance.svelte.ts` (theme).
 - **Rust backend** (`src-tauri/`): commands in `commands/` are thin and return `Result<T, String>`. `db/` holds the database (`Db::with`, migrations, repositories); `blocking.rs` decides what to block and whether blocking is on.
 - **Database** (`src-tauri/src/db/`): `chitta.db` in the app data dir (`~/Library/Application Support/tech.tanay.chitta/` on macOS). Migrations are `src-tauri/migrations/NNNN_*.sql`, tracked with `PRAGMA user_version`; never edit one that has shipped. Syncable tables carry `id` (ULID), `created_at`, `updated_at`, `deleted_at` (tombstone), `device_id`, `version`. See `docs/DATA_MODEL.md`.
 - **Focus** (`src-tauri/src/focus.rs`, `db/focus.rs`, `timer.rs`): a pure state machine (running ⇄ paused → ended) over timestamps, so elapsed time survives sleep and crashes. Each transition is saved before the UI shows it. `timer.rs` sends the "time's up" notification (`tauri-plugin-notification`) from Rust, so it works with the window hidden. Session contexts are append-only; the newest one for a task is its resume card.
+- **Planning and reminders** (`db/planning.rs`, `db/reminders.rs`, `scheduler.rs`): one plan per local date with up to five priorities, plus suggestions ranked in Rust. Low energy keeps only small steps. `scheduler.rs` delivers reminders and the once-a-day "due today" note on a 30 s wall-clock tick, respecting the notification preferences.
 - **Tray** (`src-tauri/src/tray.rs`): status bar / system tray icon with a menu (blocking status, Start Blocking, Stop Blocking…, Open, Quit). Closing the window only hides it; the app keeps running until Quit. "Stop Blocking…" opens the blocking settings instead of stopping, so the unblock countdown can't be bypassed; so does Start Blocking while blocking is turned off. It opens a page by emitting a `navigate` event with the path.
 - **Daemon** (`src-tauri/src/daemon.rs`): the app binary started with `--daemon` by launchd (macOS), systemd (Linux) or the Windows service manager. It is the only thing that writes the hosts file, and it re-validates every domain.
 
@@ -91,6 +92,9 @@ Rust commands live in `src-tauri/src/commands/` and are registered in `src-tauri
 | `active_session`, `start_session(input)`, `pause_session(id)`, `resume_session(id)`, `end_session(id, reason, completeTask)` | Focus sessions; one open at a time. Transitions reschedule the Rust deadline |
 | `save_context(input)`, `task_contexts(taskId)`, `resume_card(taskId)`, `recent_resume_cards(limit)` | Session context (append-only; sets the task's next action) and resume cards |
 | `catch_distraction(sessionId, text)`, `list_distractions(sessionId)`, `review_distraction(id, toInbox)` | Distraction catcher and end-of-session review |
+| `get_plan(date)`, `set_plan_energy`, `set_plan_note`, `set_reflection`, `dismiss_reflection`, `add_priority(date, taskId, carriedFrom)`, `remove_priority`, `reorder_priorities(date, taskIds)`, `carry_over(date)`, `suggest_tasks(date, energy, limit)` | Daily planning; `date` is the local date |
+| `create_reminder(taskId, fireAt, title)`, `task_reminders(taskId)`, `delete_reminder(id)` | Task reminders |
+| `load_preferences`, `save_preferences(preferences)` | Notification kinds and reflection time |
 | `search(query, limit)`, `rebuild_search_index`, `export_data(dir)` | FTS5 search, index rebuild, Markdown + JSON export into a folder picked with `tauri-plugin-dialog` |
 | `set_status_icon(status)` | Swaps tray + window icon: `inactive` / `blocked` / `unblocking` / `unblocked` |
 | `environment` | `{ platform, arch }` (platform mapped to Go's GOOS names) |
@@ -228,11 +232,12 @@ Uninstalling the app through most package managers (MSIX, `pacman -R`, etc.) lea
 | File | Role |
 |------|------|
 | `src-tauri/src/lib.rs` | Tauri app setup: opens the database, tray, command registration |
-| `src-tauri/src/commands/` | Command handlers (`app`, `blocking`, `settings`, `inbox`, `tasks`, `projects`, `notes`, `focus`, `data`) |
-| `src-tauri/src/db/` | SQLite: connection, migrations, `Db::write` transactions (`mod.rs`); repositories `settings`, `websites`, `inbox`, `tasks`, `projects`, `notes`, `focus`, `search`, `export` |
+| `src-tauri/src/commands/` | Command handlers (`app`, `blocking`, `settings`, `inbox`, `tasks`, `projects`, `notes`, `focus`, `planning`, `data`) |
+| `src-tauri/src/db/` | SQLite: connection, migrations, `Db::write` transactions (`mod.rs`); repositories `settings`, `websites`, `inbox`, `tasks`, `projects`, `notes`, `focus`, `planning`, `reminders`, `search`, `export` |
 | `src-tauri/migrations/` | Numbered SQL migrations, embedded in the binary |
 | `src-tauri/src/focus.rs` | Focus session state machine, clock-injected and unit tested |
 | `src-tauri/src/timer.rs` | Focus deadline thread and "time's up" notification |
+| `src-tauri/src/scheduler.rs` | Reminder and "due today" delivery thread |
 | `src-tauri/src/blocking.rs` | Blocking on/off setting and the domains to block |
 | `src-tauri/src/main.rs` | Binary entry point → `daemon::run()` with `--daemon`, else `chitta_lib::run()` |
 | `src-tauri/src/daemon.rs` | Privileged daemon: socket server + Windows service glue |
@@ -252,6 +257,8 @@ Uninstalling the app through most package managers (MSIX, `pacman -R`, etc.) lea
 | `frontend/src/lib/components/shell/` | Quick Capture, search dialog, toasts |
 | `frontend/src/lib/components/tasks/`, `memory/` | Task row and detail, inbox list; note editor, journal, link picker |
 | `frontend/src/lib/components/focus/` | Focus setup, session, wrap-up, context form, resume card, distraction review, restart prompt; `workflows.svelte.spec.ts` covers PRD §14.1–14.3 |
+| `frontend/src/lib/components/planning/` | Day planner, priorities, energy picker, reflection; `low-energy.svelte.spec.ts` covers PRD §14.4 |
+| `frontend/src/lib/planning.ts`, `lib/plan.svelte.ts` | Plain-language planning helpers and the day plan store |
 | `frontend/src/lib/focus.ts`, `lib/focus.svelte.ts` | Session timing (pure) and the app-wide focus store |
 | `frontend/src/lib/testing/fake-api.ts` | In-memory fake of the focus/task commands for workflow tests |
 | `frontend/src/lib/dates.ts` | Local dates and plain-language due labels |

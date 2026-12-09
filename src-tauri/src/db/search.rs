@@ -10,7 +10,8 @@ use super::Result;
 #[serde(rename_all = "camelCase")]
 pub struct Hit {
     /// `task`, `project`, `note`, `journal`, `inbox`, or `context` (a task's
-    /// saved session context; `id` is the task's).
+    /// saved session context; `id` is the task's), or `plan` (a day's planning
+    /// note and reflection; `title` is the date).
     pub entity: String,
     pub id: String,
     /// Matched terms are wrapped in `\u{2}` … `\u{3}`: control characters, so
@@ -52,7 +53,7 @@ pub fn search(conn: &Connection, input: &str, limit: i64) -> Result<Vec<Hit>> {
 }
 
 /// Rebuilds the index from the source tables (PRD §11.3). Mirrors the triggers
-/// in `migrations/0002_external_brain.sql` and `0003_focus.sql`.
+/// in `migrations/0002_external_brain.sql` and `0003_focus.sql` and `0004_planning.sql`.
 pub fn rebuild(tx: &Transaction) -> Result<()> {
     tx.execute_batch(
         "DELETE FROM search_index;
@@ -75,6 +76,10 @@ pub fn rebuild(tx: &Transaction) -> Result<()> {
                  SELECT rowid FROM session_contexts
                  WHERE task_id = t.id AND deleted_at IS NULL
                  ORDER BY created_at DESC, rowid DESC LIMIT 1);
+         INSERT INTO search_index (entity, entity_id, title, body)
+             SELECT 'plan', id, local_date, concat_ws(char(10), planning_note, reflection)
+             FROM daily_plans
+             WHERE deleted_at IS NULL AND coalesce(planning_note, reflection) IS NOT NULL;
          INSERT INTO search_index (search_index) VALUES ('optimize');",
     )?;
     Ok(())

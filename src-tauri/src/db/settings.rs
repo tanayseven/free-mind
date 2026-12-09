@@ -1,7 +1,7 @@
 //! Key-value settings, each stored as JSON.
 
 use rusqlite::{params, Connection, OptionalExtension};
-use serde::{de::DeserializeOwned, Serialize};
+use serde::{de::DeserializeOwned, Deserialize, Serialize};
 
 const DEVICE_ID: &str = "device_id";
 
@@ -43,6 +43,45 @@ pub fn device_id(conn: &Connection, now: &str) -> rusqlite::Result<String> {
     let id = ulid::Ulid::generate().to_string();
     set(conn, DEVICE_ID, &id, now)?;
     Ok(id)
+}
+
+/// What Chitta may interrupt the user with. Each kind can be turned off on its
+/// own (FR-08.3).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Preferences {
+    /// "Focus time is up" at the end of a planned session.
+    pub notify_focus: bool,
+    /// Reminders the user set.
+    pub notify_reminders: bool,
+    /// One morning note listing what's due today.
+    pub notify_due: bool,
+    /// Offer an end-of-day reflection on Home.
+    pub reflection_prompt: bool,
+    /// Local time after which the reflection is offered, `HH:MM`.
+    pub reflection_after: String,
+}
+
+impl Default for Preferences {
+    fn default() -> Self {
+        Self {
+            notify_focus: true,
+            notify_reminders: true,
+            notify_due: true,
+            reflection_prompt: true,
+            reflection_after: "17:00".into(),
+        }
+    }
+}
+
+const PREFERENCES: &str = "preferences";
+
+pub fn preferences(conn: &Connection) -> rusqlite::Result<Preferences> {
+    Ok(get(conn, PREFERENCES)?.unwrap_or_default())
+}
+
+pub fn set_preferences(conn: &Connection, prefs: &Preferences, now: &str) -> rusqlite::Result<()> {
+    set(conn, PREFERENCES, prefs, now)
 }
 
 #[cfg(test)]

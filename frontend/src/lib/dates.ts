@@ -23,7 +23,7 @@ export function addDays(date: string, days: number): string {
 	return toLocalDate(d);
 }
 
-function daysBetween(from: string, to: string): number {
+export function daysBetween(from: string, to: string): number {
 	return Math.round((parseLocalDate(to).getTime() - parseLocalDate(from).getTime()) / 86_400_000);
 }
 

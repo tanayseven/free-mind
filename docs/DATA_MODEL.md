@@ -40,6 +40,8 @@ Device-local key-value store, one JSON value per key. A value that no longer par
 | `unblock_waiting` | number (seconds) | `30` |
 | `blocking_enabled` | boolean | `true` if the blocking helper is already installed, else `false` |
 | `websites_seeded` | boolean | set once the default website list has been written |
+| `preferences` | object | `notifyFocus`, `notifyReminders`, `notifyDue`, `reflectionPrompt` (all `true`), `reflectionAfter` (`"17:00"`) |
+| `due_notified_date` | local date | last day the "due today" note was considered |
 
 ### `blocked_websites`
 
@@ -134,6 +136,21 @@ Thoughts parked during a session (`session_id`, `text`). Reviewed at the end: `r
 and, if sent to the inbox, `inbox_item_id` points at the new inbox item (kind `idea`). Links are
 kept as text and never opened.
 
+### `daily_plans`, `daily_plan_items`
+
+One plan per local date (`local_date`, unique): `planning_note`, `reflection`, optional `energy`
+(`low` / `medium` / `high`, chosen by the user), and `reflection_dismissed_at` ("Not today").
+Items are the day's priorities (at most five): `task_id`, `position` and `carried_from_date` when
+brought over from an earlier day. Items are tombstoned when taken off. Chosen priorities count as
+Today.
+
+### `reminders`
+
+`title` and `fire_at` (UTC), optionally about a task (`target_type` = `task`, `target_id`). A
+reminder fires once: `delivered_at` is set when it is shown, or when it would have been shown with
+that notification kind turned off. The once-a-day "due today" note isn't stored here. The
+`due_notified_date` setting records the day it last ran.
+
 ### `change_log`
 
 One row per insert, update or tombstone of a syncable row (`entity`, `entity_id`, `op`, `version`,
@@ -142,8 +159,9 @@ One row per insert, update or tombstone of a syncable row (`entity`, `entity_id`
 ### `search_index`
 
 FTS5 table (`unicode61`, diacritics removed) over tasks (title, next action, description),
-projects, notes, journal entries, unsorted inbox items, and each task's current session context
-(entity `context`, indexed under the task's id with its title). Triggers keep it current; it holds
+projects, notes, journal entries, unsorted inbox items, each task's current session context
+(entity `context`, indexed under the task's id with its title), and each day's planning note and
+reflection (entity `plan`, titled with the date). Triggers keep it current; it holds
 nothing that isn't in the source tables, so Settings → Your data → Rebuild search index
 (`search::rebuild`) can recreate it. Queries match every word as a prefix, with FTS5 syntax
 taken literally.

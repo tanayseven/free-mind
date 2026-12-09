@@ -1,7 +1,15 @@
 <script lang="ts">
 	import { Dialog } from 'bits-ui';
 	import { navigate } from '$lib/navigate';
-	import { ListTodo, FolderOpen, FileText, BookOpen, Inbox, History } from '@lucide/svelte';
+	import {
+		ListTodo,
+		FolderOpen,
+		FileText,
+		BookOpen,
+		Inbox,
+		History,
+		ListChecks
+	} from '@lucide/svelte';
 	import { Search, type SearchHit } from '$lib/api';
 	import { splitHighlights } from '$lib/highlight';
 
@@ -18,7 +26,8 @@
 		note: FileText,
 		journal: BookOpen,
 		inbox: Inbox,
-		context: History
+		context: History,
+		plan: ListChecks
 	};
 	const labels = {
 		task: 'Task',
@@ -26,7 +35,8 @@
 		note: 'Note',
 		journal: 'Journal',
 		inbox: 'Inbox',
-		context: 'Where you left off'
+		context: 'Where you left off',
+		plan: 'Day plan'
 	};
 
 	$effect(() => {

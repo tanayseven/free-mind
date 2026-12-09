@@ -11,6 +11,7 @@ pub mod data;
 pub mod focus;
 pub mod inbox;
 pub mod notes;
+pub mod planning;
 pub mod projects;
 pub mod settings;
 pub mod tasks;
