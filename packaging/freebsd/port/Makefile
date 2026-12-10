@@ -1,16 +1,16 @@
-# Skeleton FreeBSD port (sysutils/free-mind) for submission to the ports tree.
+# Skeleton FreeBSD port (sysutils/chitta) for submission to the ports tree.
 # Before submitting, set DISTVERSION, then run `make makesum` and
 # `make cargo-crates > Makefile.crates` to generate distinfo and the crate
 # list, and vendor the npm dependencies (ports can't download at build time).
 
-PORTNAME=	free-mind
+PORTNAME=	chitta
 DISTVERSIONPREFIX=	v
 DISTVERSION=	0.1.0
 CATEGORIES=	sysutils
 
 MAINTAINER=	tanayseven@users.noreply.github.com
 COMMENT=	Block distracting websites and stay focused
-WWW=		https://github.com/tanayseven/free-mind
+WWW=		https://github.com/tanayseven/chitta
 
 LIB_DEPENDS=	libayatana-appindicator3.so:devel/libayatana-appindicator \
 		libwebkit2gtk-4.1.so:www/webkit2-gtk@41
@@ -31,6 +31,6 @@ pre-build:
 
 do-install:
 	cd ${WRKSRC} && sh packaging/install-tree.sh \
-		${CARGO_TARGET_DIR}/release/free-mind ${STAGEDIR} ${PREFIX}
+		${CARGO_TARGET_DIR}/release/chitta ${STAGEDIR} ${PREFIX}
 
 .include <bsd.port.mk>

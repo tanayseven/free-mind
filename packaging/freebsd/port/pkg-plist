@@ -1,6 +1,6 @@
-bin/free-mind
-share/applications/free-mind.desktop
-share/icons/hicolor/128x128/apps/free-mind.png
-share/icons/hicolor/128x128@2/apps/free-mind.png
-share/icons/hicolor/32x32/apps/free-mind.png
-share/icons/hicolor/64x64/apps/free-mind.png
+bin/chitta
+share/applications/chitta.desktop
+share/icons/hicolor/128x128/apps/chitta.png
+share/icons/hicolor/128x128@2/apps/chitta.png
+share/icons/hicolor/32x32/apps/chitta.png
+share/icons/hicolor/64x64/apps/chitta.png

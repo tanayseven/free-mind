@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Chitta
+Comment=Block distracting websites and stay focused
+Exec=chitta
+Icon=chitta
+StartupWMClass=chitta
+Categories=Utility;
+Terminal=false

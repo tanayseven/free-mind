@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">"Chitta"</string>
+    <string name="main_activity_title">"Chitta"</string>
+    <string name="capture">Capture</string>
+    <string name="capture_short">+ Capture</string>
+    <string name="widget_title">Today</string>
+    <string name="widget_description">Today\'s priorities</string>
+</resources>

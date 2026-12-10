@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds Free Mind from source on FreeBSD and packages it with `pkg create`.
+# Builds Chitta from source on FreeBSD and packages it with `pkg create`.
 # Run from the repository root inside a FreeBSD VM.
 #
 # Usage: packaging/freebsd/package.sh <version> <outdir>
@@ -17,7 +17,7 @@ cargo build --release --locked \
 	--features tauri/custom-protocol
 
 stage=$(mktemp -d)
-sh packaging/install-tree.sh src-tauri/target/release/free-mind "$stage" /usr/local
+sh packaging/install-tree.sh src-tauri/target/release/chitta "$stage" /usr/local
 
 meta=$(mktemp -d)
 sed "s/{{VERSION}}/$version/" packaging/freebsd/+MANIFEST >"$meta/+MANIFEST"

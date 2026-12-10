@@ -1,8 +1,8 @@
-# Free Mind
+# Chitta
 
 ## About
 
-Free Mind is a desktop application designed to help users maintain focus by blocking distracting websites and managing productive time intervals. It empowers users to concentrate on what matters most by eliminating digital distractions.
+Chitta is a desktop application designed to help users maintain focus by blocking distracting websites and managing productive time intervals. It empowers users to concentrate on what matters most by eliminating digital distractions.
 
 > **Status:** The app is being rebuilt on **Tauri v2 + Rust**. The current codebase is a scaffold with a working UI and stubbed backend commands — website blocking is not implemented yet.
 
@@ -25,7 +25,7 @@ Free Mind is a desktop application designed to help users maintain focus by bloc
 
 ## Architecture
 
-Free Mind is a single Tauri process:
+Chitta is a single Tauri process:
 
 ```
 Frontend (SvelteKit / TypeScript / Tailwind)

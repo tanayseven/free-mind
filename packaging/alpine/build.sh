@@ -4,8 +4,8 @@
 #
 #   docker run --rm -v "$PWD:/src" -w /src alpine:3.23 sh packaging/alpine/build.sh <version>
 #
-# Expects free-mind-<version>.tar.gz (a `git archive` of the tree) in the
-# current directory and writes free-mind-<version>-r0-<arch>.apk to dist/.
+# Expects chitta-<version>.tar.gz (a `git archive` of the tree) in the
+# current directory and writes chitta-<version>-r0-<arch>.apk to dist/.
 set -eu
 
 version=$1
@@ -16,10 +16,10 @@ apk add alpine-sdk
 adduser -D builder
 addgroup builder abuild
 
-work=/home/builder/free-mind
+work=/home/builder/chitta
 mkdir -p "$work"
 sed "s/{{VERSION}}/$version/" packaging/alpine/APKBUILD >"$work/APKBUILD"
-cp "free-mind-$version.tar.gz" "$work/"
+cp "chitta-$version.tar.gz" "$work/"
 chown -R builder "$work"
 # abuild refuses to run as root. The signing key is throwaway, so users
 # install the package with --allow-untrusted; it's only trusted here so
@@ -30,11 +30,11 @@ su builder -c "cd $work && abuild checksum && REPODEST=$work/repo abuild -r"
 
 arch=$(apk --print-arch)
 mkdir -p dist
-apk_file=$(find "$work/repo" -name "free-mind-$version-r0.apk")
-cp "$apk_file" "dist/free-mind-$version-r0-$arch.apk"
+apk_file=$(find "$work/repo" -name "chitta-$version-r0.apk")
+cp "$apk_file" "dist/chitta-$version-r0-$arch.apk"
 
-apk add --allow-untrusted "dist/free-mind-$version-r0-$arch.apk"
-missing=$(ldd /usr/bin/free-mind | grep 'not found' || true)
+apk add --allow-untrusted "dist/chitta-$version-r0-$arch.apk"
+missing=$(ldd /usr/bin/chitta | grep 'not found' || true)
 if [ -n "$missing" ]; then
 	echo "Unresolved libraries:"
 	echo "$missing"

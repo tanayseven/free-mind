@@ -1,4 +1,4 @@
-# Free Mind — Color Tokens
+# Chitta — Color Tokens
 
 ---
 
@@ -37,3 +37,20 @@
 |--------|-------|-------|
 | <span style="display:inline-block;width:18px;height:18px;background:#E24B4A;border-radius:3px;border:1px solid #ccc;vertical-align:middle"></span> | `danger` | `#E24B4A` |
 | <span style="display:inline-block;width:18px;height:18px;background:#3D6B5E;border-radius:3px;border:1px solid #ccc;vertical-align:middle"></span> | `success` | `#3D6B5E` |
+| <span style="display:inline-block;width:18px;height:18px;background:#a87a2e;border-radius:3px;border:1px solid #ccc;vertical-align:middle"></span> | `attention` (light) | `#a87a2e` |
+| <span style="display:inline-block;width:18px;height:18px;background:#e0b25c;border-radius:3px;border:1px solid #ccc;vertical-align:middle"></span> | `attention` (dark) | `#e0b25c` |
+
+---
+
+## Usage rules
+
+Chitta avoids shame and failure signals (PRD §7.2):
+
+- **`danger` is only for real errors** the user has to act on, such as a failed save or a helper
+  that can't be reached. Never for overdue, unfinished or carried-over work.
+- **`attention`** (warm ochre) marks things worth a look: a due date that has passed, a task
+  carried over from yesterday, a sync conflict. Pair it with plain wording ("carried over",
+  "was due Tuesday"), not with "late" or "failed".
+- **No streak colours, no progress-to-goal reds.** Insights use the chart palette only.
+- **Motion:** the app turns off animations and transitions when the OS asks for reduced motion
+  (`prefers-reduced-motion`, in `frontend/src/app.css`). Don't use motion to carry meaning.

@@ -1,0 +1,91 @@
+name: Nightly
+
+# Every night, rebuilds every platform from the default branch into the
+# `nightly` pre-release, if the app has changed since the last nightly. Run it
+# by hand (Actions → Nightly → Run workflow) with "force" to rebuild anyway.
+#
+# Scheduled workflows only run from the default branch, so this builds `main`.
+
+on:
+  schedule:
+    # 02:00 UTC.
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Build even if nothing changed since the last nightly
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Check for changes
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.changes.outputs.build }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      # Docs and CI-only changes don't make a new nightly.
+      - name: Compare with the last nightly
+        id: changes
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          paths=(frontend src-tauri packaging assets scripts .mise.toml .github/workflows/release.yml)
+          if [ "$FORCE" = "true" ]; then
+            echo "Forced."
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          elif ! git rev-parse -q --verify "refs/tags/nightly" >/dev/null; then
+            echo "No nightly yet."
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          elif git diff --quiet nightly HEAD -- "${paths[@]}"; then
+            echo "The app hasn't changed since the last nightly ($(git rev-parse --short nightly))."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            git log --oneline nightly..HEAD -- "${paths[@]}"
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Replaces the previous nightly, so its tag moves to this commit and old
+      # assets don't linger. Created here, before the builds, so the parallel
+      # jobs all attach to one release.
+      - name: Recreate the nightly release
+        if: steps.changes.outputs.build == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release delete nightly --cleanup-tag --yes || true
+          git push origin :refs/tags/nightly || true
+          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          gh release create nightly --prerelease --target "$GITHUB_SHA" \
+            --title "Chitta nightly" \
+            --notes "Built from $(git rev-parse --short HEAD) on $(date -u +%Y-%m-%d). Version $version plus unreleased changes: for testing, not for everyday use. Installers are unsigned unless the signing secrets are set."
+
+  release:
+    needs: prepare
+    if: needs.prepare.outputs.build == 'true'
+    uses: ./.github/workflows/release.yml
+    with:
+      nightly: true
+    secrets: inherit
+
+  # Posts the result to Discord when a nightly was built (or the check failed); quiet nights send nothing.
+  notify:
+    needs: [prepare, release]
+    if: always() && (needs.prepare.outputs.build == 'true' || needs.prepare.result != 'success')
+    uses: ./.github/workflows/notify.yml
+    with:
+      result: ${{ contains(needs.*.result, 'failure') && 'failure' || (contains(needs.*.result, 'cancelled') && 'cancelled' || 'success') }}
+    secrets:
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}

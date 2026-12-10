@@ -6,11 +6,11 @@
 PortSystem          1.0
 PortGroup           github 1.0
 
-github.setup        tanayseven free-mind {{VERSION}} v
+github.setup        tanayseven chitta {{VERSION}} v
 github.tarball_from releases
 revision            0
 
-name                free-mind
+name                chitta
 categories          sysutils aqua
 platforms           {darwin >= 19}
 supported_archs     arm64 x86_64
@@ -18,7 +18,7 @@ license             Restrictive/Distributable
 maintainers         {@tanayseven}
 
 description         Block distracting websites and stay focused
-long_description    Free Mind blocks distracting websites by editing the \
+long_description    Chitta blocks distracting websites by editing the \
                     system hosts file through a small privileged helper, \
                     installed once with a single admin prompt.
 
@@ -33,5 +33,5 @@ use_configure       no
 build {}
 
 destroot {
-    copy "${worksrcpath}/Free Mind.app" ${destroot}${applications_dir}
+    copy "${worksrcpath}/Chitta.app" ${destroot}${applications_dir}
 }

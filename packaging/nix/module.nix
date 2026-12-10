@@ -10,16 +10,16 @@ self:
 }:
 
 let
-  cfg = config.services.free-mind;
+  cfg = config.services.chitta;
 in
 {
-  options.services.free-mind = {
-    enable = lib.mkEnableOption "Free Mind and its website blocking daemon";
+  options.services.chitta = {
+    enable = lib.mkEnableOption "Chitta and its website blocking daemon";
 
     package = lib.mkOption {
       type = lib.types.package;
       default = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
-      description = "The Free Mind package to use.";
+      description = "The Chitta package to use.";
     };
 
     user = lib.mkOption {
@@ -32,14 +32,14 @@ in
   config = lib.mkIf cfg.enable {
     environment.systemPackages = [ cfg.package ];
 
-    environment.etc."free-mind/managed-daemon".text = "";
+    environment.etc."chitta/managed-daemon".text = "";
 
     # The daemon edits /etc/hosts, which NixOS otherwise links read-only from
     # the store. A copied file keeps the networking.hosts entries.
     environment.etc.hosts.mode = "0644";
 
-    systemd.services.free-mind-daemon = {
-      description = "Free Mind website blocking helper";
+    systemd.services.chitta-daemon = {
+      description = "Chitta website blocking helper";
       wantedBy = [ "multi-user.target" ];
       script = ''
         exec ${lib.getExe cfg.package} --daemon --owner-uid "$(id -u ${lib.escapeShellArg cfg.user})"

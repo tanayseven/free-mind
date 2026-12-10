@@ -12,27 +12,27 @@ use std::time::{Duration, Instant};
 use crate::ipc::{self, Request};
 
 #[cfg(target_os = "macos")]
-const INSTALL_PATH: &str = "/Library/PrivilegedHelperTools/tech.tanay.free-mind.daemon";
+const INSTALL_PATH: &str = "/Library/PrivilegedHelperTools/tech.tanay.chitta.daemon";
 #[cfg(target_os = "macos")]
-const LAUNCHD_LABEL: &str = "tech.tanay.free-mind.daemon";
+const LAUNCHD_LABEL: &str = "tech.tanay.chitta.daemon";
 
 #[cfg(all(unix, not(target_os = "macos")))]
-const INSTALL_PATH: &str = "/usr/local/libexec/free-mind/free-mind-daemon";
+const INSTALL_PATH: &str = "/usr/local/libexec/chitta/chitta-daemon";
 /// Service name for systemd, OpenRC, runit and Slackware's rc scripts.
 #[cfg(target_os = "linux")]
-const SERVICE: &str = "free-mind-daemon";
+const SERVICE: &str = "chitta-daemon";
 /// Written by package-managed installs (the NixOS module) that run the daemon
 /// themselves, so the app never tries to install its own copy.
 #[cfg(target_os = "linux")]
-const MANAGED_MARKER: &str = "/etc/free-mind/managed-daemon";
+const MANAGED_MARKER: &str = "/etc/chitta/managed-daemon";
 
 #[cfg(target_os = "freebsd")]
-const RC_NAME: &str = "free_mind_daemon";
+const RC_NAME: &str = "chitta_daemon";
 
 #[cfg(windows)]
-const INSTALL_PATH: &str = r"C:\Program Files\Free Mind\free-mind-daemon.exe";
+const INSTALL_PATH: &str = r"C:\Program Files\Chitta\chitta-daemon.exe";
 #[cfg(windows)]
-const SERVICE_NAME: &str = "FreeMindDaemon";
+const SERVICE_NAME: &str = "ChittaDaemon";
 
 fn is_managed() -> bool {
     #[cfg(target_os = "linux")]
@@ -98,7 +98,7 @@ pub fn install() -> io::Result<()> {
 /// A fresh directory only the current user can write, for the files the
 /// elevated script reads (so no other user can swap them mid-install).
 fn private_temp_dir() -> io::Result<PathBuf> {
-    let dir = std::env::temp_dir().join(format!("free-mind-install-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("chitta-install-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     #[cfg_attr(not(unix), allow(unused_mut))]
     let mut builder = fs::DirBuilder::new();
@@ -138,7 +138,7 @@ fn run_elevated_install(exe: &Path, dir: &Path) -> io::Result<()> {
     </array>
     <key>RunAtLoad</key><true/>
     <key>KeepAlive</key><true/>
-    <key>StandardErrorPath</key><string>/var/log/free-mind-daemon.log</string>
+    <key>StandardErrorPath</key><string>/var/log/chitta-daemon.log</string>
 </dict>
 </plist>
 "#,
@@ -177,7 +177,7 @@ done
         .replace('\\', "\\\\")
         .replace('"', "\\\"");
     let apple_script = format!(
-        "do shell script \"{command}\" with prompt \"Free Mind needs to install a helper to block websites.\" with administrator privileges"
+        "do shell script \"{command}\" with prompt \"Chitta needs to install a helper to block websites.\" with administrator privileges"
     );
     check(
         Command::new("osascript")
@@ -193,7 +193,7 @@ done
 fn systemd_unit(uid: u32) -> String {
     format!(
         "[Unit]
-Description=Free Mind website blocking helper
+Description=Chitta website blocking helper
 
 [Service]
 ExecStart={INSTALL_PATH} --daemon --owner-uid {uid}
@@ -210,7 +210,7 @@ WantedBy=multi-user.target
 fn openrc_script(uid: u32) -> String {
     format!(
         "#!/sbin/openrc-run
-description=\"Free Mind website blocking helper\"
+description=\"Chitta website blocking helper\"
 supervisor=supervise-daemon
 command={INSTALL_PATH}
 command_args=\"--daemon --owner-uid {uid}\"
@@ -238,7 +238,7 @@ exec {INSTALL_PATH} --daemon --owner-uid {uid} 2>&1
 fn slackware_rc(uid: u32) -> String {
     format!(
         "#!/bin/sh
-# Free Mind website blocking helper
+# Chitta website blocking helper
 PIDFILE=/var/run/{SERVICE}.pid
 case \"$1\" in
 start)
@@ -314,7 +314,7 @@ elif [ -f /etc/rc.d/rc.M ]; then
         echo '[ -x /etc/rc.d/rc.{SERVICE} ] && /etc/rc.d/rc.{SERVICE} start' >>/etc/rc.d/rc.local
     /etc/rc.d/rc.{SERVICE} restart
 else
-    echo 'Free Mind needs systemd, OpenRC, runit or Slackware init to run its helper' >&2
+    echo 'Chitta needs systemd, OpenRC, runit or Slackware init to run its helper' >&2
     exit 1
 fi
 ",
@@ -401,7 +401,7 @@ if ($svc -and $svc.Status -ne 'Stopped') {{
 New-Item -ItemType Directory -Force {dir} | Out-Null
 Copy-Item -Force {exe} {dest}
 if (-not $svc) {{
-    New-Service -Name {SERVICE_NAME} -DisplayName 'Free Mind Daemon' -StartupType Automatic `
+    New-Service -Name {SERVICE_NAME} -DisplayName 'Chitta Daemon' -StartupType Automatic `
         -BinaryPathName ('\"' + {dest} + '\" --daemon') | Out-Null
 }}
 Start-Service {SERVICE_NAME}
@@ -465,8 +465,7 @@ mod tests {
     #[cfg(target_os = "linux")]
     #[test]
     fn linux_install_script_is_valid_sh() {
-        let script =
-            linux_install_script(Path::new("/home/o'brien/free-mind"), Path::new("/tmp/a b"));
+        let script = linux_install_script(Path::new("/home/o'brien/chitta"), Path::new("/tmp/a b"));
         let status = Command::new("sh")
             .args(["-n", "-c", &script])
             .status()
@@ -489,6 +488,6 @@ mod tests {
         assert!(script.contains(&format!(
             "-r -f -P $pidfile {INSTALL_PATH} --daemon --owner-uid 1000"
         )));
-        assert!(script.contains("rcvar=free_mind_daemon_enable"));
+        assert!(script.contains("rcvar=chitta_daemon_enable"));
     }
 }

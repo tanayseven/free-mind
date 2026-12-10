@@ -31,13 +31,13 @@ sha256() {
 }
 
 dmg=$(find_one "*_${version}_universal.dmg")
-app_zip=$(find_one "free-mind_${version}_universal.app.zip")
+app_zip=$(find_one "chitta_${version}_universal.app.zip")
 deb_amd64=$(find_one "*_${version}_amd64.deb")
 deb_arm64=$(find_one "*_${version}_arm64.deb")
 msi_x64=$(find_one "*_${version}_x64_en-US.msi")
 msi_arm64=$(find_one "*_${version}_arm64_en-US.msi")
-portable_x64=$(find_one "free-mind_${version}_x64_portable.zip")
-portable_arm64=$(find_one "free-mind_${version}_arm64_portable.zip")
+portable_x64=$(find_one "chitta_${version}_x64_portable.zip")
+portable_arm64=$(find_one "chitta_${version}_arm64_portable.zip")
 
 source_sha=SKIP
 if [ -n "${SOURCE_TARBALL:-}" ]; then
@@ -65,35 +65,35 @@ fill() {
 }
 
 for template in \
-	homebrew/free-mind.rb \
-	winget/TanayPrabhuDesai.FreeMind.yaml \
-	winget/TanayPrabhuDesai.FreeMind.installer.yaml \
-	winget/TanayPrabhuDesai.FreeMind.locale.en-US.yaml \
-	scoop/free-mind.json \
-	chocolatey/free-mind.nuspec \
+	homebrew/chitta.rb \
+	winget/TanayPrabhuDesai.Chitta.yaml \
+	winget/TanayPrabhuDesai.Chitta.installer.yaml \
+	winget/TanayPrabhuDesai.Chitta.locale.en-US.yaml \
+	scoop/chitta.json \
+	chocolatey/chitta.nuspec \
 	chocolatey/tools/chocolateyinstall.ps1 \
 	chocolatey/tools/chocolateyuninstall.ps1 \
 	macports/Portfile \
 	solus/package.yml \
-	aur/free-mind-bin/PKGBUILD \
-	aur/free-mind/PKGBUILD; do
+	aur/chitta-bin/PKGBUILD \
+	aur/chitta/PKGBUILD; do
 	fill "$template" "$out/$template"
 done
 
 # Gentoo: a minimal overlay with the ebuild and its Manifest, which lists the
 # debs under the names SRC_URI renames them to.
 overlay=$out/gentoo
-ebuild_dir=$overlay/app-misc/free-mind-bin
-fill gentoo/app-misc/free-mind-bin/free-mind-bin-VERSION.ebuild "$ebuild_dir/free-mind-bin-$version.ebuild"
+ebuild_dir=$overlay/app-misc/chitta-bin
+fill gentoo/app-misc/chitta-bin/chitta-bin-VERSION.ebuild "$ebuild_dir/chitta-bin-$version.ebuild"
 mkdir -p "$overlay/profiles" "$overlay/metadata"
-echo free-mind >"$overlay/profiles/repo_name"
+echo chitta >"$overlay/profiles/repo_name"
 printf 'masters = gentoo\nthin-manifests = true\n' >"$overlay/metadata/layout.conf"
 dist_entry() {
 	echo "DIST $2 $(stat -c %s "$1") BLAKE2B $(b2sum "$1" | cut -d' ' -f1) SHA512 $(sha512sum "$1" | cut -d' ' -f1)"
 }
 {
-	dist_entry "$deb_amd64" "free-mind-bin-$version-amd64.deb"
-	dist_entry "$deb_arm64" "free-mind-bin-$version-arm64.deb"
+	dist_entry "$deb_amd64" "chitta-bin-$version-amd64.deb"
+	dist_entry "$deb_arm64" "chitta-bin-$version-arm64.deb"
 } >"$ebuild_dir/Manifest"
 
 if grep -rl '{{' "$out"; then

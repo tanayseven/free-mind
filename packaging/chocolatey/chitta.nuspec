@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chocolatey package wrapping the release MSIs. The release workflow fills
+     in {{VERSION}} and the checksums in tools/, then runs `choco pack`. -->
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>chitta</id>
+    <version>{{VERSION}}</version>
+    <title>Chitta</title>
+    <authors>Tanay PrabhuDesai</authors>
+    <owners>Tanay PrabhuDesai</owners>
+    <projectUrl>https://github.com/tanayseven/chitta</projectUrl>
+    <projectSourceUrl>https://github.com/tanayseven/chitta</projectSourceUrl>
+    <packageSourceUrl>https://github.com/tanayseven/chitta/tree/main/packaging/chocolatey</packageSourceUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <summary>Block distracting websites and stay focused</summary>
+    <description>Chitta blocks distracting websites by editing the system hosts file through a small privileged helper, installed once with a single admin prompt. It works offline and collects no data.</description>
+    <tags>focus productivity website-blocker</tags>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>

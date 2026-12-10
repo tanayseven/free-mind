@@ -8,8 +8,11 @@ use std::fs;
 use std::io;
 use std::path::Path;
 
-const BEGIN_MARKER: &str = "# BEGIN Free Mind block list";
-const END_MARKER: &str = "# END Free Mind block list";
+const BEGIN_MARKER: &str = "# BEGIN Chitta block list";
+const END_MARKER: &str = "# END Chitta block list";
+/// Markers written before the app was renamed from Free Mind, still removed on unblock.
+const LEGACY_BEGIN_MARKER: &str = "# BEGIN Free Mind block list";
+const LEGACY_END_MARKER: &str = "# END Free Mind block list";
 
 #[cfg(windows)]
 pub const HOSTS_PATH: &str = r"C:\Windows\System32\drivers\etc\hosts";
@@ -27,14 +30,14 @@ pub fn is_valid_domain(domain: &str) -> bool {
         && !domain.starts_with(['.', '-'])
 }
 
-/// Returns `content` with any Free Mind block removed.
+/// Returns `content` with any Chitta block removed.
 fn strip_block(content: &str) -> String {
     let mut out = String::with_capacity(content.len());
     let mut inside = false;
     for line in content.lines() {
         match line.trim() {
-            BEGIN_MARKER => inside = true,
-            END_MARKER => inside = false,
+            BEGIN_MARKER | LEGACY_BEGIN_MARKER => inside = true,
+            END_MARKER | LEGACY_END_MARKER => inside = false,
             _ if !inside => {
                 out.push_str(line);
                 out.push('\n');
@@ -49,7 +52,7 @@ fn strip_block(content: &str) -> String {
     }
 }
 
-/// Returns `content` with a Free Mind block for `domains` appended.
+/// Returns `content` with a Chitta block for `domains` appended.
 fn with_block(content: &str, domains: &[String]) -> String {
     let mut out = strip_block(content);
     if !out.is_empty() {
@@ -66,7 +69,9 @@ fn with_block(content: &str, domains: &[String]) -> String {
 }
 
 fn has_block(content: &str) -> bool {
-    content.lines().any(|line| line.trim() == BEGIN_MARKER)
+    content
+        .lines()
+        .any(|line| matches!(line.trim(), BEGIN_MARKER | LEGACY_BEGIN_MARKER))
 }
 
 pub fn is_blocking() -> bool {
@@ -120,7 +125,7 @@ mod tests {
         let result = with_block(ORIGINAL, &["x.com".to_string()]);
         assert_eq!(
             result,
-            "127.0.0.1 localhost\n::1 localhost\n\n# BEGIN Free Mind block list\n0.0.0.0 x.com\n:: x.com\n# END Free Mind block list\n"
+            "127.0.0.1 localhost\n::1 localhost\n\n# BEGIN Chitta block list\n0.0.0.0 x.com\n:: x.com\n# END Chitta block list\n"
         );
         assert!(has_block(&result));
     }
@@ -139,6 +144,14 @@ mod tests {
         let blocked = with_block(ORIGINAL, &["x.com".to_string()]);
         assert_eq!(strip_block(&blocked), ORIGINAL);
         assert!(!has_block(&strip_block(&blocked)));
+    }
+
+    #[test]
+    fn strips_block_written_under_the_old_name() {
+        let legacy =
+            format!("{ORIGINAL}\n{LEGACY_BEGIN_MARKER}\n0.0.0.0 x.com\n{LEGACY_END_MARKER}\n");
+        assert!(has_block(&legacy));
+        assert_eq!(strip_block(&legacy), ORIGINAL);
     }
 
     #[test]

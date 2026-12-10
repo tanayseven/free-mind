@@ -1,14 +1,14 @@
-name: free-mind
+name: chitta
 version: "{{VERSION}}"
-origin: sysutils/free-mind
+origin: sysutils/chitta
 comment: "Block distracting websites and stay focused"
-www: "https://github.com/tanayseven/free-mind"
+www: "https://github.com/tanayseven/chitta"
 maintainer: "tanayseven@users.noreply.github.com"
 prefix: /usr/local
 licenselogic: single
 licenses: [ "UNKNOWN" ]
 desc: <<EOD
-Free Mind blocks distracting websites by editing the system hosts file
+Chitta blocks distracting websites by editing the system hosts file
 through a small privileged helper, installed once with a single admin
 prompt (via polkit). It works offline and collects no data.
 EOD

@@ -1,0 +1,16 @@
+PackageIdentifier: TanayPrabhuDesai.Chitta
+PackageVersion: {{VERSION}}
+PackageLocale: en-US
+Publisher: Tanay PrabhuDesai
+PublisherUrl: https://github.com/tanayseven
+PackageName: Chitta
+PackageUrl: https://github.com/tanayseven/chitta
+License: Proprietary
+ShortDescription: Block distracting websites and stay focused
+Description: Chitta blocks distracting websites by editing the system hosts file through a small privileged helper, installed once with a single admin prompt. It works offline and collects no data.
+Tags:
+  - focus
+  - productivity
+  - website-blocker
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

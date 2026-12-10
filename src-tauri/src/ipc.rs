@@ -7,14 +7,14 @@ use std::io::{self, BufRead, BufReader, Read, Write};
 
 #[cfg(unix)]
 pub const SOCKET_PATH: &str = if cfg!(target_os = "linux") {
-    "/run/tech.tanay.free-mind.sock"
+    "/run/tech.tanay.chitta.sock"
 } else {
     // macOS and the BSDs have no /run.
-    "/var/run/tech.tanay.free-mind.sock"
+    "/var/run/tech.tanay.chitta.sock"
 };
 
 #[cfg(windows)]
-const PIPE_NAME: &str = "tech.tanay.free-mind";
+const PIPE_NAME: &str = "tech.tanay.chitta";
 
 /// Upper bound on a single message, so a client can't exhaust daemon memory.
 pub const MAX_MESSAGE_BYTES: u64 = 1024 * 1024;
@@ -84,7 +84,7 @@ pub fn write_message<T: Serialize>(writer: &mut impl Write, message: &T) -> io::
 /// Sends `request` to the daemon and waits for its reply.
 pub fn send(request: &Request) -> Result<(), String> {
     let stream = Stream::connect(socket_name().map_err(|e| e.to_string())?)
-        .map_err(|e| format!("could not reach the Free Mind daemon: {e}"))?;
+        .map_err(|e| format!("could not reach the Chitta daemon: {e}"))?;
     let mut stream = BufReader::new(stream);
     write_message(stream.get_mut(), request).map_err(|e| e.to_string())?;
     let response: Response = read_message(&mut stream).map_err(|e| e.to_string())?;

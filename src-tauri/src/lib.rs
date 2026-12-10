@@ -1,279 +1,150 @@
+mod blocking;
+mod commands;
+#[cfg(desktop)]
 pub mod daemon;
+mod db;
+mod focus;
+// Distraction blocking and the tray are desktop only.
+#[cfg(desktop)]
 mod hosts;
+#[cfg(desktop)]
 mod install;
+#[cfg(desktop)]
 mod ipc;
+mod mobile;
+mod nudge;
+mod scheduler;
+mod timer;
+#[cfg(desktop)]
 mod tray;
 
-use ipc::Request;
-use serde::{Deserialize, Serialize};
-use std::sync::Mutex;
-use tauri::AppHandle;
+use tauri::Manager;
 
-// NOTE: Blocking goes through the privileged daemon (see `daemon`), which edits
-// the hosts file. Persistence commands are still in-memory stubs.
-
-// Domains from the last `send_block_list`, applied by `start_blocking`.
-static BLOCK_LIST: Mutex<Vec<String>> = Mutex::new(Vec::new());
-
-// In-memory website list (JSON); `None` until the frontend saves its first edit.
-static WEBSITES: Mutex<Option<String>> = Mutex::new(None);
-
-// In-memory unblock wait in seconds (stub until settings are persisted).
-static UNBLOCK_WAITING: Mutex<u32> = Mutex::new(30);
-
-const DEFAULT_WEBSITES: &[(&str, &[&str])] = &[
-    (
-        "Social",
-        &[
-            "facebook.com",
-            "instagram.com",
-            "x.com",
-            "twitter.com",
-            "tiktok.com",
-            "reddit.com",
-            "snapchat.com",
-            "pinterest.com",
-            "linkedin.com",
-            "threads.net",
-            "bsky.app",
-            "tumblr.com",
-        ],
-    ),
-    (
-        "News",
-        &[
-            "news.google.com",
-            "cnn.com",
-            "bbc.com",
-            "bbc.co.uk",
-            "nytimes.com",
-            "theguardian.com",
-            "foxnews.com",
-            "washingtonpost.com",
-            "reuters.com",
-            "news.ycombinator.com",
-            "buzzfeed.com",
-        ],
-    ),
-    (
-        "Video",
-        &[
-            "youtube.com",
-            "netflix.com",
-            "twitch.tv",
-            "primevideo.com",
-            "disneyplus.com",
-            "hulu.com",
-            "max.com",
-            "hotstar.com",
-            "vimeo.com",
-            "9gag.com",
-        ],
-    ),
-];
-
-#[derive(Serialize, Deserialize)]
-struct WebsiteEntry {
-    id: String,
-    domain: String,
-    category: String,
-    enabled: bool,
-}
-
-/// The default list, one entry per site; `with_www` adds the `www.` variants
-/// when blocking.
-fn default_websites() -> Vec<WebsiteEntry> {
-    let mut entries = Vec::new();
-    for (category, domains) in DEFAULT_WEBSITES {
-        for domain in *domains {
-            entries.push(WebsiteEntry {
-                id: (entries.len() + 1).to_string(),
-                domain: domain.to_string(),
-                category: category.to_string(),
-                enabled: true,
-            });
-        }
-    }
-    entries
-}
-
-/// Adds a `www.` variant for every domain, since the hosts file matches exact
-/// hostnames and the website list keeps one row per site. Keeps order and
-/// drops duplicates.
-fn with_www(domains: impl IntoIterator<Item = String>) -> Vec<String> {
-    let mut out: Vec<String> = Vec::new();
-    for domain in domains {
-        let www = (!domain.starts_with("www.")).then(|| format!("www.{domain}"));
-        for host in std::iter::once(domain).chain(www) {
-            if hosts::is_valid_domain(&host) && !out.contains(&host) {
-                out.push(host);
-            }
-        }
-    }
-    out
-}
-
-#[derive(Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct AppSettings {
-    unblock_waiting: u32,
-}
-
-#[derive(Serialize)]
-struct Environment {
-    platform: String,
-    arch: String,
-}
-
-// Commands that talk to the daemon or show an admin prompt are `async` so they
-// run off the main thread and don't freeze the window.
-
-/// Empty string means connected; anything containing "Error" makes the
-/// frontend (re)install the daemon.
-#[tauri::command(async)]
-fn connect_to_daemon() -> String {
-    if !install::is_current() {
-        return "Error: daemon is not installed or is outdated".to_string();
-    }
-    match ipc::send(&Request::Ping) {
-        Ok(()) => String::new(),
-        Err(e) => format!("Error: {e}"),
-    }
-}
-
-#[tauri::command]
-fn check_blocking() -> bool {
-    hosts::is_blocking()
-}
-
-#[tauri::command]
-fn check_daemon_installed() -> bool {
-    install::is_installed()
-}
-
-#[tauri::command(async)]
-fn install_and_start_daemon() -> String {
-    match install::install() {
-        Ok(()) => "Daemon installed".to_string(),
-        Err(e) => format!("Error installing daemon: {e}"),
-    }
-}
-
-#[tauri::command]
-fn send_block_list(list: String) -> bool {
-    let domains: Vec<String> = list
-        .split(',')
-        .map(|d| d.trim().to_lowercase())
-        .filter(|d| !d.is_empty())
-        .collect();
-    if !domains.iter().all(|d| hosts::is_valid_domain(d)) {
-        return false;
-    }
-    *BLOCK_LIST.lock().unwrap() = with_www(domains);
-    true
-}
-
-#[tauri::command(async)]
-fn start_blocking() -> Result<bool, String> {
-    let domains = BLOCK_LIST.lock().unwrap().clone();
-    ipc::send(&Request::Block { domains })?;
-    Ok(true)
-}
-
-#[tauri::command(async)]
-fn stop_blocking() -> String {
-    match ipc::send(&Request::Unblock) {
-        Ok(()) => String::new(),
-        Err(e) => format!("Error: {e}"),
-    }
-}
-
-#[tauri::command]
-fn load_blocked_websites() -> String {
-    WEBSITES
-        .lock()
-        .unwrap()
-        .clone()
-        .unwrap_or_else(|| serde_json::to_string(&default_websites()).unwrap())
-}
-
-#[tauri::command]
-fn save_blocked_websites(json: String) -> bool {
-    *WEBSITES.lock().unwrap() = Some(json);
-    true
-}
-
-#[tauri::command]
-fn load_settings() -> AppSettings {
-    AppSettings {
-        unblock_waiting: *UNBLOCK_WAITING.lock().unwrap(),
-    }
-}
-
-#[tauri::command]
-fn save_settings(settings: AppSettings) -> bool {
-    *UNBLOCK_WAITING.lock().unwrap() = settings.unblock_waiting;
-    true
-}
-
-#[tauri::command]
-fn set_status_icon(app: AppHandle, status: tray::Status) -> Result<(), String> {
-    tray::set_status(&app, status).map_err(|e| e.to_string())
-}
-
-#[tauri::command]
-fn environment() -> Environment {
-    // Map Rust's OS name onto Go's runtime.GOOS values the frontend expects.
-    let platform = match std::env::consts::OS {
-        "macos" => "darwin".to_string(),
-        other => other.to_string(),
-    };
-    Environment {
-        platform,
-        arch: std::env::consts::ARCH.to_string(),
-    }
-}
-
-/// Enabled domains from the current website list, as the UI would send them.
-fn enabled_domains() -> Vec<String> {
-    with_www(
-        serde_json::from_str::<Vec<WebsiteEntry>>(&load_blocked_websites())
-            .unwrap_or_default()
-            .into_iter()
-            .filter(|w| w.enabled)
-            .map(|w| w.domain),
-    )
-}
+use commands::{
+    app, blocking as block, data, focus as focus_cmd, inbox, notes, planning, projects, settings,
+    tasks,
+};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init())
+        .plugin(mobile::init())
         .setup(|app| {
+            let dir = app.path().app_data_dir()?;
+            std::fs::create_dir_all(&dir)?;
+            let db = db::Db::open(&dir.join(db::FILE_NAME))
+                .map_err(|e| format!("Couldn't open the Chitta database: {e}"))?;
+            // A session left running before a restart keeps its deadline.
+            let open = db
+                .with(|c| db::focus::active(c, timer::now_ms()))
+                .ok()
+                .flatten();
+            app.manage(db);
+            // Before the first schedule, which sets the tray icon.
+            #[cfg(desktop)]
             tray::create(app.handle())?;
+            app.manage(timer::FocusTimer::default());
+            app.state::<timer::FocusTimer>()
+                .schedule(app.handle(), open.as_ref());
+            scheduler::start(app.handle());
             Ok(())
         })
         // Closing the window hides it; the app keeps running in the tray.
-        .on_window_event(|window, event| {
-            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+        .on_window_event(|_window, _event| {
+            #[cfg(desktop)]
+            if let tauri::WindowEvent::CloseRequested { api, .. } = _event {
                 api.prevent_close();
-                let _ = window.hide();
+                let _ = _window.hide();
             }
         })
         .invoke_handler(tauri::generate_handler![
-            connect_to_daemon,
-            check_blocking,
-            check_daemon_installed,
-            install_and_start_daemon,
-            send_block_list,
-            start_blocking,
-            stop_blocking,
-            load_blocked_websites,
-            save_blocked_websites,
-            load_settings,
-            save_settings,
-            set_status_icon,
-            environment,
+            block::connect_to_daemon,
+            block::check_blocking,
+            block::check_daemon_installed,
+            block::install_and_start_daemon,
+            block::start_blocking,
+            block::stop_blocking,
+            block::load_blocked_websites,
+            block::save_blocked_websites,
+            settings::load_settings,
+            settings::save_settings,
+            settings::load_preferences,
+            settings::save_preferences,
+            app::environment,
+            inbox::capture,
+            inbox::list_inbox,
+            inbox::process_inbox_item,
+            inbox::unarchive_inbox_item,
+            tasks::list_tasks,
+            tasks::list_project_tasks,
+            tasks::task_counts,
+            tasks::get_task,
+            tasks::create_task,
+            tasks::update_task,
+            tasks::set_task_status,
+            tasks::defer_task,
+            tasks::set_task_archived,
+            tasks::delete_task,
+            tasks::restore_task,
+            tasks::task_history,
+            projects::list_projects,
+            projects::get_project,
+            projects::create_project,
+            projects::update_project,
+            projects::set_project_status,
+            projects::set_project_archived,
+            projects::list_areas,
+            projects::create_area,
+            projects::rename_area,
+            projects::archive_area,
+            notes::list_notes,
+            notes::get_note,
+            notes::create_note,
+            notes::update_note,
+            notes::delete_note,
+            notes::restore_note,
+            notes::get_journal,
+            notes::save_journal,
+            notes::list_journal,
+            notes::link_note,
+            notes::unlink_note,
+            notes::note_links,
+            notes::linked_notes,
+            data::search,
+            data::rebuild_search_index,
+            data::export_data,
+            focus_cmd::active_session,
+            focus_cmd::start_session,
+            focus_cmd::pause_session,
+            focus_cmd::resume_session,
+            focus_cmd::end_session,
+            focus_cmd::save_context,
+            focus_cmd::task_contexts,
+            focus_cmd::resume_card,
+            focus_cmd::recent_resume_cards,
+            focus_cmd::catch_distraction,
+            focus_cmd::list_distractions,
+            focus_cmd::review_distraction,
+            planning::get_plan,
+            planning::set_plan_energy,
+            planning::set_plan_note,
+            planning::set_reflection,
+            planning::dismiss_reflection,
+            planning::add_priority,
+            planning::remove_priority,
+            planning::reorder_priorities,
+            planning::carry_over,
+            planning::suggest_tasks,
+            planning::create_reminder,
+            planning::task_reminders,
+            planning::delete_reminder,
+            mobile::sync_device,
+            mobile::take_launch_action,
+            mobile::alarm_access,
+            mobile::open_alarm_settings,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
@@ -284,31 +155,4 @@ pub fn run() {
                 tray::show_main_window(_app);
             }
         });
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn with_www_adds_variants_once() {
-        let domains = ["x.com", "www.y.com", "x.com", "bbc.co.uk"].map(String::from);
-        assert_eq!(
-            with_www(domains),
-            [
-                "x.com",
-                "www.x.com",
-                "www.y.com",
-                "bbc.co.uk",
-                "www.bbc.co.uk"
-            ]
-        );
-    }
-
-    #[test]
-    fn default_websites_have_one_row_per_site() {
-        assert!(default_websites()
-            .iter()
-            .all(|w| !w.domain.starts_with("www.")));
-    }
 }
