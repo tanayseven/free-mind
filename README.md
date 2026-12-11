@@ -1,4 +1,37 @@
-# Chitta
+<p align="center">
+  <img src="src-tauri/icons/128x128@2x.png" alt="Chitta logo" width="160" height="160">
+</p>
+
+<h1 align="center">Chitta</h1>
+
+<p align="center">Block distracting websites and stay focused.</p>
+
+<p align="center">
+
+[![Tauri](https://img.shields.io/badge/Tauri-2-24C8D8?style=flat&logo=tauri&logoColor=white)](https://tauri.app)
+[![Rust](https://img.shields.io/badge/Rust-stable-000000?style=flat&logo=rust&logoColor=white)](https://www.rust-lang.org)
+[![Svelte](https://img.shields.io/badge/Svelte-5-FF3E00?style=flat&logo=svelte&logoColor=white)](https://svelte.dev)
+[![SvelteKit](https://img.shields.io/badge/SvelteKit-2-FF3E00?style=flat&logo=svelte&logoColor=white)](https://svelte.dev/docs/kit)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?style=flat&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![Vite](https://img.shields.io/badge/Vite-7-646CFF?style=flat&logo=vite&logoColor=white)](https://vite.dev)
+[![Node.js](https://img.shields.io/badge/Node.js-25.6.1-5FA04E?style=flat&logo=nodedotjs&logoColor=white)](https://nodejs.org)
+[![mise](https://img.shields.io/badge/mise-managed-1E1E2E?style=flat)](https://mise.jdx.dev)
+
+[![CI](https://github.com/tanayseven/free-mind/actions/workflows/ci.yml/badge.svg)](https://github.com/tanayseven/free-mind/actions/workflows/ci.yml)
+[![Release](https://github.com/tanayseven/free-mind/actions/workflows/release.yml/badge.svg)](https://github.com/tanayseven/free-mind/actions/workflows/release.yml)
+[![Latest release](https://img.shields.io/github/v/release/tanayseven/free-mind?include_prereleases&style=flat&logo=github&label=latest%20release&color=FFD700)](https://github.com/tanayseven/free-mind/releases/latest)
+[![Last commit](https://img.shields.io/github/last-commit/tanayseven/free-mind?style=flat)](https://github.com/tanayseven/free-mind/commits/main)
+[![Offline only](https://img.shields.io/badge/offline-only-2E7D32?style=flat)](#about)
+[![Zero data collection](https://img.shields.io/badge/data%20collection-none-2E7D32?style=flat)](#about)
+
+[![macOS](https://img.shields.io/badge/macOS-000000?style=flat&logo=apple&logoColor=white)](https://github.com/tanayseven/free-mind/releases/latest)
+[![Windows](https://img.shields.io/badge/Windows-0078D4?style=flat)](https://github.com/tanayseven/free-mind/releases/latest)
+[![Linux](https://img.shields.io/badge/Linux-FCC624?style=flat&logo=linux&logoColor=black)](https://github.com/tanayseven/free-mind/releases/latest)
+[![FreeBSD](https://img.shields.io/badge/FreeBSD-AB2B28?style=flat&logo=freebsd&logoColor=white)](https://github.com/tanayseven/free-mind/releases/latest)
+[![NixOS](https://img.shields.io/badge/NixOS-flake-5277C3?style=flat&logo=nixos&logoColor=white)](flake.nix)
+
+</p>
 
 ## About
 
