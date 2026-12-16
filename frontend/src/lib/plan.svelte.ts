@@ -48,13 +48,12 @@ class DayPlan {
 	wantsReflection(now = new Date()): boolean {
 		const p = this.plan;
 		const prefs = this.preferences;
-		return Boolean(
-			prefs?.reflectionPrompt &&
-				p &&
-				p.items.length > 0 &&
-				!p.reflection &&
-				!p.reflectionDismissedAt &&
-				isAfter(prefs.reflectionAfter, now)
+		if (!prefs?.reflectionPrompt || !p) return false;
+		return (
+			p.items.length > 0 &&
+			!p.reflection &&
+			!p.reflectionDismissedAt &&
+			isAfter(prefs.reflectionAfter, now)
 		);
 	}
 
