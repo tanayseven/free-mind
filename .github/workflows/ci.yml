@@ -43,6 +43,15 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
 
+      # The runner image ships a Microsoft apt source that can be unreachable
+      # (403) or unsigned. Playwright's system libraries come from the Ubuntu
+      # archive, so drop that source; otherwise `apt-get update` fails.
+      - name: Drop unreachable Microsoft apt source
+        run: |
+          for f in $(sudo grep -rl 'packages.microsoft.com' /etc/apt/sources.list.d/ 2>/dev/null || true); do
+            sudo rm -f "$f"
+          done
+
       - name: Install Playwright browsers
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
