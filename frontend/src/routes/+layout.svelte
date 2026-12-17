@@ -45,9 +45,9 @@
 
 	// Insights and Settings are reached from the top bar on a phone.
 	// Capture sits in the middle, before Focus.
-	const phoneTabs = (['/', '/tasks', '/focus', '/memory'] as const).map(
-		(href) => destinations.find((d) => d.href === href)!
-	);
+	const phoneTabs = (['/', '/tasks', '/focus', '/memory'] as const).map((href) => {
+		return destinations.find((d) => d.href === href)!;
+	});
 
 	const onChord = createChordHandler();
 	const captureKey =

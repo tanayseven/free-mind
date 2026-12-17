@@ -300,7 +300,9 @@ export async function RemovePriority(date: string, taskId: string) {
 
 export async function ReorderPriorities(date: string, taskIds: string[]) {
 	const p = plan(date);
-	p.items = taskIds.map((tid) => p.items.find((i) => i.task.id === tid)!);
+	p.items = taskIds.map((tid) => {
+		return p.items.find((i) => i.task.id === tid)!;
+	});
 	return copy();
 }
 
@@ -320,12 +322,10 @@ export async function SuggestTasks(_date: string, energy: Energy | null, limit: 
 				t.nextAction !== null
 		)
 		.slice(0, limit)
-		.map(
-			(task): Suggestion => ({
-				task,
-				reasons: task.estimatedMinutes !== null && task.estimatedMinutes <= 15 ? ['small'] : []
-			})
-		);
+		.map((task): Suggestion => ({
+			task,
+			reasons: task.estimatedMinutes !== null && task.estimatedMinutes <= 15 ? ['small'] : []
+		}));
 }
 
 export async function LoadPreferences(): Promise<Preferences> {
