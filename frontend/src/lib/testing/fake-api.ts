@@ -322,12 +322,10 @@ export async function SuggestTasks(_date: string, energy: Energy | null, limit: 
 				t.nextAction !== null
 		)
 		.slice(0, limit)
-		.map(
-			(task): Suggestion => ({
-				task,
-				reasons: task.estimatedMinutes !== null && task.estimatedMinutes <= 15 ? ['small'] : []
-			})
-		);
+		.map((task): Suggestion => ({
+			task,
+			reasons: task.estimatedMinutes !== null && task.estimatedMinutes <= 15 ? ['small'] : []
+		}));
 }
 
 export async function LoadPreferences(): Promise<Preferences> {
