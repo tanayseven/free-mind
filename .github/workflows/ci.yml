@@ -21,7 +21,7 @@ jobs:
       - uses: jdx/mise-action@v4
 
       - name: Cache npm downloads
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.npm
           key: npm-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}
@@ -38,7 +38,7 @@ jobs:
 
       - name: Cache Playwright browsers
         id: playwright-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
@@ -94,7 +94,7 @@ jobs:
       # normally (and fails loudly). On a warm cache nothing is downloaded, so
       # a slow mirror can't stall the job (one run spent 22 minutes here).
       - name: Cache apt downloads
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/apt-archives
           key: apt-${{ steps.image.outputs.os }}-${{ steps.image.outputs.version }}-v1
