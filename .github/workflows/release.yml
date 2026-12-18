@@ -581,7 +581,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: cachix/install-nix-action@v31
+      - uses: cachix/install-nix-action@v32
 
       # Fails with the expected hash when frontend/package-lock.json changed
       # and packaging/nix/package.nix's npmDeps hash wasn't updated.
