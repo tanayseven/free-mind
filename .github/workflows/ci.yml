@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   frontend:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -77,7 +77,7 @@ jobs:
 
   rust:
     # Pinned so moving to a new Ubuntu release is a deliberate change.
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
