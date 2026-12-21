@@ -2,7 +2,7 @@
 # Builds the Alpine package inside an Alpine container, then installs it to
 # check its shared libraries resolve. The release workflow runs:
 #
-#   docker run --rm -v "$PWD:/src" -w /src alpine:3.23 sh packaging/alpine/build.sh <version>
+#   docker run --rm -v "$PWD:/src" -w /src alpine:3.25 sh packaging/alpine/build.sh <version>
 #
 # Expects chitta-<version>.tar.gz (a `git archive` of the tree) in the
 # current directory and writes chitta-<version>-r0-<arch>.apk to dist/.
