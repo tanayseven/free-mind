@@ -53,7 +53,7 @@ describe('14.4 Low-energy day', () => {
 
 		// 4. No failure language anywhere, for what's left undone.
 		expect(document.body.textContent).not.toMatch(/fail|missed|overdue|streak|behind/i);
-		planner.unmount();
+		await planner.unmount();
 
 		// 3. A short session is the default, on the chosen priority.
 		await render(FocusSetup);

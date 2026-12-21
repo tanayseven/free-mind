@@ -2,7 +2,7 @@
 # Builds the Alpine package inside an Alpine container, then installs it to
 # check its shared libraries resolve. The release workflow runs:
 #
-#   docker run --rm -v "$PWD:/src" -w /src alpine:3.23 sh packaging/alpine/build.sh <version>
+#   docker run --rm -v "$PWD:/src" -w /src alpine:3.25 sh packaging/alpine/build.sh <version>
 #
 # Expects chitta-<version>.tar.gz (a `git archive` of the tree) in the
 # current directory and writes chitta-<version>-r0-<arch>.apk to dist/.
@@ -25,7 +25,9 @@ chown -R builder "$work"
 # install the package with --allow-untrusted; it's only trusted here so
 # abuild can index the package it just built.
 su builder -c "abuild-keygen -a -n"
-cp /home/builder/.abuild/*.rsa.pub /etc/apk/keys/
+# Newer abuild keeps keys in ~/.config/abuild, older in ~/.abuild.
+find /home/builder/.config/abuild /home/builder/.abuild -name '*.rsa.pub' -exec cp {} /etc/apk/keys/ \; 2>/dev/null || true
+ls /etc/apk/keys/builder-*.rsa.pub >/dev/null
 su builder -c "cd $work && abuild checksum && REPODEST=$work/repo abuild -r"
 
 arch=$(apk --print-arch)

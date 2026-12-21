@@ -108,7 +108,7 @@ jobs:
             choco install unzip -y --no-progress
           }
 
-      - uses: jdx/mise-action@v4
+      - uses: jdx/mise-action@v5
 
       - name: Add Rust targets
         shell: bash
@@ -200,7 +200,7 @@ jobs:
           "TAURI_EXTRA_ARGS=$env:TAURI_EXTRA_ARGS --config $config" >> $env:GITHUB_ENV
 
       - name: Build and publish
-        uses: tauri-apps/tauri-action@v0
+        uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -248,7 +248,7 @@ jobs:
         run: gh release upload "$RELEASE_TAG" dist/* --clobber
 
       - name: Upload installers
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: chitta-${{ matrix.target }}
           path: |
@@ -271,7 +271,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: chitta-universal-apple-darwin
           path: artifacts
@@ -324,7 +324,7 @@ jobs:
             xcrun stapler staple "$pkg"
           fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: chitta-macos-pkg
           path: dist/*.pkg
@@ -348,7 +348,7 @@ jobs:
 
       - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           pattern: chitta-*-unknown-linux-gnu
           path: artifacts
@@ -382,7 +382,7 @@ jobs:
             echo "::error::Unresolved libraries:"; echo "$missing"; exit 1
           fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: chitta-arch
           path: dist/*.pkg.tar.zst
@@ -413,7 +413,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: chitta-${{ matrix.target }}
           path: artifacts
@@ -440,7 +440,7 @@ jobs:
           mkdir -p dist
           mv "${{ steps.snapcraft.outputs.snap }}" dist/
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: chitta-snap-${{ matrix.target }}
           path: dist/*.snap
@@ -474,9 +474,9 @@ jobs:
         run: |
           version=$(node -p "require('./src-tauri/tauri.conf.json').version")
           git archive --prefix="chitta-$version/" -o "chitta-$version.tar.gz" HEAD
-          docker run --rm -v "$PWD:/src" -w /src alpine:3.23 sh packaging/alpine/build.sh "$version"
+          docker run --rm -v "$PWD:/src" -w /src alpine:3.25 sh packaging/alpine/build.sh "$version"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: chitta-alpine-${{ matrix.arch }}
           path: dist/*.apk
@@ -496,7 +496,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           pattern: chitta-*-unknown-linux-gnu
           path: artifacts
@@ -526,7 +526,7 @@ jobs:
           "
           ls -l dist
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: chitta-linux-repack
           path: |
@@ -561,7 +561,7 @@ jobs:
             version=$(sed -n 's/^ *"version": *"\(.*\)",$/\1/p' src-tauri/tauri.conf.json | head -1)
             sh packaging/freebsd/package.sh "$version" dist
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: chitta-freebsd
           path: dist/*.pkg
@@ -609,7 +609,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: chitta-${{ matrix.target }}
           path: artifacts
@@ -652,7 +652,7 @@ jobs:
           Remove-Item $pfx
           exit $code
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: chitta-msix-${{ matrix.arch }}
           path: dist/*.msix
@@ -691,7 +691,7 @@ jobs:
           sdkmanager --install "ndk;${NDK_VERSION}"
           echo "NDK_HOME=${ANDROID_HOME}/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
 
-      - uses: jdx/mise-action@v4
+      - uses: jdx/mise-action@v5
 
       - name: Add Rust targets
         run: rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
@@ -735,7 +735,7 @@ jobs:
           cp "$out"/bundle/universalRelease/*.aab "dist/Chitta_${version}_android.aab"
           rm -f src-tauri/gen/android/keystore.properties "$RUNNER_TEMP/release.jks"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: chitta-android
           path: dist/*
@@ -760,7 +760,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           pattern: chitta-*
           path: artifacts
@@ -790,7 +790,7 @@ jobs:
           mkdir -p dist
           (cd manifests && zip -r ../dist/package-manifests.zip .)
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: package-manifests
           path: manifests
@@ -812,7 +812,7 @@ jobs:
     needs: manifests
     runs-on: windows-latest
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: package-manifests
           path: manifests
@@ -820,7 +820,7 @@ jobs:
       - name: Pack
         run: choco pack manifests/chocolatey/chitta.nuspec --outputdirectory dist
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: chitta-chocolatey
           path: dist/*.nupkg
