@@ -1,9 +1,9 @@
 <script lang="ts">
 	import '../app.css';
 	import { onMount, untrack } from 'svelte';
-	import { goto, pushState } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import type { Pathname } from '$app/types';
+	import type { RouteId } from '$app/types';
 	import { page } from '$app/state';
 	import {
 		House,
@@ -15,22 +15,22 @@
 		Plus,
 		Search as SearchIcon
 	} from '@lucide/svelte';
-	import { TaskCounts } from '$lib/api';
-	import { appearance } from '$lib/appearance.svelte';
-	import { blocking } from '$lib/blocking.svelte';
-	import { changes } from '$lib/changes.svelte';
-	import { focus } from '$lib/focus.svelte';
-	import { dayPlan } from '$lib/plan.svelte';
-	import { localToday } from '$lib/dates';
-	import { handleLaunch, syncSoon } from '$lib/device';
-	import { isMobile } from '$lib/platform';
-	import { toasts } from '$lib/toast.svelte';
-	import { createChordHandler, destinations, isActive, isTyping } from '$lib/navigation';
-	import StatusDot from '$lib/components/modes/StatusDot.svelte';
-	import QuickCapture from '$lib/components/shell/QuickCapture.svelte';
-	import SearchDialog from '$lib/components/shell/SearchDialog.svelte';
-	import Toaster from '$lib/components/shell/Toaster.svelte';
-	import RecoveryPrompt from '$lib/components/focus/RecoveryPrompt.svelte';
+	import { TaskCounts } from '#lib/api/index.ts';
+	import { appearance } from '#lib/appearance.svelte.ts';
+	import { blocking } from '#lib/blocking.svelte.ts';
+	import { changes } from '#lib/changes.svelte.ts';
+	import { focus } from '#lib/focus.svelte.ts';
+	import { dayPlan } from '#lib/plan.svelte.ts';
+	import { localToday } from '#lib/dates.ts';
+	import { handleLaunch, syncSoon } from '#lib/device.ts';
+	import { isMobile } from '#lib/platform.ts';
+	import { toasts } from '#lib/toast.svelte.ts';
+	import { createChordHandler, destinations, isActive, isTyping } from '#lib/navigation.ts';
+	import StatusDot from '#lib/components/modes/StatusDot.svelte';
+	import QuickCapture from '#lib/components/shell/QuickCapture.svelte';
+	import SearchDialog from '#lib/components/shell/SearchDialog.svelte';
+	import Toaster from '#lib/components/shell/Toaster.svelte';
+	import RecoveryPrompt from '#lib/components/focus/RecoveryPrompt.svelte';
 
 	let { children } = $props();
 
@@ -52,7 +52,6 @@
 	const onChord = createChordHandler();
 	const captureKey =
 		typeof navigator !== 'undefined' && /Mac/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K';
-
 	let captureOpen = $state(false);
 	let searchOpen = $state(false);
 	let inboxCount = $state(0);
@@ -74,7 +73,10 @@
 		if (!isMobile) return;
 		untrack(() => {
 			const shown = page.state.sheet;
-			if (wanted && shown !== wanted) pushState('', { sheet: wanted });
+
+			// A shallow entry on the current page, so there is no route to resolve.
+			// eslint-disable-next-line svelte/no-navigation-without-resolve
+			if (wanted && shown !== wanted) goto('', { shallow: true, state: { sheet: wanted } });
 			else if (!wanted && shown) history.back();
 		});
 	});
@@ -153,10 +155,12 @@
 
 		// The tray asks the window to open a page (e.g. blocking settings).
 		let unlisten: (() => void) | undefined;
+
 		import('@tauri-apps/api/event')
-			.then(({ listen }) => listen<Pathname>('navigate', (e) => goto(resolve(e.payload))))
+			.then(({ listen }) => listen<RouteId>('navigate', (e) => goto(resolve(e.payload))))
 			.then((fn) => (unlisten = fn))
 			.catch(() => {}); // not running inside Tauri (tests, plain browser)
+
 		return () => unlisten?.();
 	});
 

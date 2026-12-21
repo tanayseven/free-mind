@@ -70,7 +70,7 @@ Stop-Service ChittaDaemon; sc.exe delete ChittaDaemon; Remove-Item "C:\Program F
 
 ### Frontend ↔ Rust bindings
 
-`frontend/src/lib/api/` wraps each Tauri command with a typed function (e.g. `CheckBlocking()` → `invoke('check_blocking')`), one file per area, re-exported from `$lib/api`. A command's `Err` arrives as a rejected promise. External links are opened with `@tauri-apps/plugin-opener` (`BrowserOpenURL`).
+`frontend/src/lib/api/` wraps each Tauri command with a typed function (e.g. `CheckBlocking()` → `invoke('check_blocking')`), one file per area, re-exported from `#lib/api/index.ts`. A command's `Err` arrives as a rejected promise. External links are opened with `@tauri-apps/plugin-opener` (`BrowserOpenURL`).
 
 Rust commands live in `src-tauri/src/commands/` and are registered in `src-tauri/src/lib.rs`:
 
@@ -281,7 +281,7 @@ Uninstalling the app through most package managers (MSIX, `pacman -R`, etc.) lea
 | `frontend/src/lib/components/WebsitesTab.svelte` | Website list grouped by category (one row per site; `www.` is added when blocking) |
 | `frontend/src/lib/domains.ts` | Domain normalization and bulk-paste parsing |
 | `frontend/src/routes/+layout.ts` | SPA config (`ssr = false`, `prerender = true`) |
-| `frontend/svelte.config.js` | `adapter-static` with SPA fallback |
+| `frontend/vite.config.ts` | Vite and SvelteKit config (`adapter-static` with SPA fallback) and the Vitest projects |
 | `.mise.toml` | Toolchain versions |
 | `Makefile` | Build automation |
 | `packaging/arch/PKGBUILD` | Arch package, repackaged from the Tauri `.deb` (release workflow) |
@@ -313,6 +313,6 @@ The plan for turning the blocker into the full Chitta product (tasks, focus sess
 
 - Rust follows `cargo fmt` / `cargo clippy`
 - Frontend uses Prettier + ESLint (see `frontend/eslint.config.js`)
-- Path alias in frontend: `@/` and `$lib` → `frontend/src/lib`
+- Path alias in frontend: `#lib/*` → `frontend/src/lib/*` (subpath imports in `package.json`; SvelteKit 3 removed `$lib`)
 - Do not edit generated files under `frontend/.svelte-kit/`, `src-tauri/gen/schemas/` or `src-tauri/gen/android/**/generated/`; the rest of `src-tauri/gen/android/` is ours to edit
 - Android builds need the frontend's Tauri CLI (`frontend/node_modules/.bin/tauri`), the one Gradle calls back into (`gen/android/buildSrc`); a different version fails the CLI handshake

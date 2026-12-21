@@ -15,8 +15,8 @@ import {
 	StopBlocking,
 	type AppStatus,
 	type WebsiteEntry
-} from '$lib/api';
-import { collapseWww } from '$lib/domains';
+} from '#lib/api/index.ts';
+import { collapseWww } from '#lib/domains.ts';
 
 /**
  * - `off`: the user hasn't turned blocking on

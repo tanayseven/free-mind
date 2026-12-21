@@ -1,17 +1,17 @@
 // PRD §14.4, a low-energy day, against an in-memory backend.
-import { page } from '@vitest/browser/context';
+import { page } from 'vitest/browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import { db, reset } from '$lib/testing/fake-api';
-import { addDays, localToday } from '$lib/dates';
-import { focus } from '$lib/focus.svelte';
-import { dayPlan } from '$lib/plan.svelte';
+import { db, reset } from '#lib/testing/fake-api.ts';
+import { addDays, localToday } from '#lib/dates.ts';
+import { focus } from '#lib/focus.svelte.ts';
+import { dayPlan } from '#lib/plan.svelte.ts';
 import DayPlanner from './DayPlanner.svelte';
-import FocusSetup from '$lib/components/focus/FocusSetup.svelte';
+import FocusSetup from '#lib/components/focus/FocusSetup.svelte';
 
-vi.mock('$lib/api', async (original) => ({
+vi.mock('#lib/api/index.ts', async (original) => ({
 	...(await original<object>()),
-	...(await import('$lib/testing/fake-api'))
+	...(await import('#lib/testing/fake-api.ts'))
 }));
 vi.mock('$app/navigation', () => ({ goto: vi.fn() }));
 
@@ -30,7 +30,7 @@ beforeEach(async () => {
 
 describe('14.4 Low-energy day', () => {
 	it('narrows the plan to small steps, allows a short session, and judges nothing', async () => {
-		const planner = render(DayPlanner, { ondone: () => {} });
+		const planner = await render(DayPlanner, { ondone: () => {} });
 
 		// 1. Choosing an energy level is optional; pick low.
 		await page.getByRole('radio', { name: 'Low' }).click();
@@ -56,7 +56,7 @@ describe('14.4 Low-energy day', () => {
 		planner.unmount();
 
 		// 3. A short session is the default, on the chosen priority.
-		render(FocusSetup);
+		await render(FocusSetup);
 		await expect.element(page.getByRole('radio', { name: 'Reply to Sam' })).toBeChecked();
 		await expect.element(page.getByRole('radio', { name: '10 min', exact: true })).toBeChecked();
 		await page.getByRole('button', { name: 'Start focusing' }).click();
@@ -65,7 +65,7 @@ describe('14.4 Low-energy day', () => {
 	});
 
 	it('works the same with the energy question skipped', async () => {
-		render(DayPlanner, { ondone: () => {} });
+		await render(DayPlanner, { ondone: () => {} });
 		await expect.element(page.getByText('Write the quarterly report')).toBeVisible();
 		await expect.element(page.getByText(/up to three things/)).toBeVisible();
 		expect(dayPlan.energy).toBeNull();

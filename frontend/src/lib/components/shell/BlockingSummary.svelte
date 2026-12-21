@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { blocking } from '$lib/blocking.svelte';
-	import { formatElapsed } from '$lib/format';
+	import { blocking } from '#lib/blocking.svelte.ts';
+	import { formatElapsed } from '#lib/format.ts';
 
 	let now = $state(Date.now());
 	$effect(() => {

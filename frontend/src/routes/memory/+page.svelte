@@ -1,13 +1,13 @@
 <script lang="ts">
-	import { navigate } from '$lib/navigate';
+	import { navigate } from '#lib/navigate.ts';
 	import { page } from '$app/state';
 	import { Plus } from '@lucide/svelte';
-	import { ListNotes, CreateNote, type Note } from '$lib/api';
-	import { changes } from '$lib/changes.svelte';
-	import { localToday } from '$lib/dates';
-	import { attempt, toasts } from '$lib/toast.svelte';
-	import NoteEditor from '$lib/components/memory/NoteEditor.svelte';
-	import Journal from '$lib/components/memory/Journal.svelte';
+	import { ListNotes, CreateNote, type Note } from '#lib/api/index.ts';
+	import { changes } from '#lib/changes.svelte.ts';
+	import { localToday } from '#lib/dates.ts';
+	import { attempt, toasts } from '#lib/toast.svelte.ts';
+	import NoteEditor from '#lib/components/memory/NoteEditor.svelte';
+	import Journal from '#lib/components/memory/Journal.svelte';
 
 	const params = $derived(page.url.searchParams);
 	const tab = $derived(params.get('tab') === 'journal' ? 'journal' : 'notes');

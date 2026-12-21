@@ -1,19 +1,19 @@
 // PRD §14.1–14.3, the focus workflows, against an in-memory backend.
-import { page, userEvent } from '@vitest/browser/context';
+import { page, userEvent } from 'vitest/browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import { db, reset } from '$lib/testing/fake-api';
-import { focus } from '$lib/focus.svelte';
+import { db, reset } from '#lib/testing/fake-api.ts';
+import { focus } from '#lib/focus.svelte.ts';
 import FocusSetup from './FocusSetup.svelte';
 import FocusSession from './FocusSession.svelte';
 import ResumeCard from './ResumeCard.svelte';
 import WrapUp from './WrapUp.svelte';
-import { GetResumeCard } from '$lib/api';
+import { GetResumeCard } from '#lib/api/index.ts';
 
 // Every binding exists; the ones these workflows use are faked.
-vi.mock('$lib/api', async (original) => ({
+vi.mock('#lib/api/index.ts', async (original) => ({
 	...(await original<object>()),
-	...(await import('$lib/testing/fake-api'))
+	...(await import('#lib/testing/fake-api.ts'))
 }));
 vi.mock('$app/navigation', () => ({ goto: vi.fn() }));
 
@@ -27,7 +27,7 @@ beforeEach(() => {
 });
 
 async function startOnFirstTask() {
-	const setup = render(FocusSetup);
+	const setup = await render(FocusSetup);
 	const report = page.getByRole('radio', { name: /Write report/ });
 	await expect.element(report).toBeChecked();
 	await page.getByRole('button', { name: 'Start focusing' }).click();
@@ -53,7 +53,7 @@ describe('14.1 Task initiation', () => {
 	});
 
 	it('can focus on something that is not a task yet, open-ended', async () => {
-		render(FocusSetup);
+		await render(FocusSetup);
 		await page.getByRole('textbox', { name: 'Something else to focus on' }).fill('Clear email');
 		await page.getByRole('radio', { name: 'Open-ended' }).click();
 		await page.getByRole('button', { name: 'Start focusing' }).click();
@@ -66,7 +66,7 @@ describe('14.1 Task initiation', () => {
 describe('Choosing what to focus on', () => {
 	it('offers tasks beyond today behind "Choose another task"', async () => {
 		reset([{ title: 'Write report' }, { title: 'Plan the trip', deferredUntil: '2999-01-01' }]);
-		render(FocusSetup);
+		await render(FocusSetup);
 		await expect.element(page.getByRole('radio', { name: /Write report/ })).toBeChecked();
 		await expect.element(page.getByText('Plan the trip')).not.toBeInTheDocument();
 		await page.getByRole('button', { name: 'Choose another task (1)' }).click();
@@ -80,7 +80,7 @@ describe('Choosing what to focus on', () => {
 			{ title: 'Write report', estimatedMinutes: 50 },
 			{ title: 'Tidy desk', estimatedMinutes: 40 }
 		]);
-		render(FocusSetup);
+		await render(FocusSetup);
 		await expect.element(page.getByText('~50 min estimated')).toBeVisible();
 		await expect.element(page.getByRole('radio', { name: '50 min', exact: true })).toBeChecked();
 		await page.getByRole('radio', { name: /Tidy desk/ }).click();
@@ -94,7 +94,7 @@ describe('Choosing what to focus on', () => {
 
 	it('lists every open task when nothing is on for today', async () => {
 		reset([{ title: 'Plan the trip', deferredUntil: '2999-01-01' }]);
-		render(FocusSetup);
+		await render(FocusSetup);
 		await expect.element(page.getByRole('radio', { name: /Plan the trip/ })).toBeVisible();
 		await expect
 			.element(page.getByRole('button', { name: /Choose another task/ }))
@@ -119,7 +119,7 @@ describe('14.2 Unexpected interruption', () => {
 
 		// Later: open the task's resume card.
 		const card = await GetResumeCard(db.tasks[0].id);
-		render(ResumeCard, { card: card! });
+		await render(ResumeCard, { card: card! });
 		await expect.element(page.getByText('Ask finance for Q3 numbers')).toBeVisible();
 		await expect.element(page.getByText('Drafted the intro')).toBeVisible();
 		await expect.element(page.getByText('Need Q3 numbers from finance')).toBeVisible();
@@ -131,7 +131,7 @@ describe('14.2 Unexpected interruption', () => {
 		await page.getByRole('button', { name: 'Stop' }).click();
 		await vi.waitFor(() => expect(focus.ended?.endReason).toBe('stopped'));
 
-		render(WrapUp, { session: focus.ended! });
+		await render(WrapUp, { session: focus.ended! });
 		const form = page.getByRole('form', { name: 'Where did you leave off?' });
 		await expect.element(form.getByLabelText('Next action')).toHaveValue('Outline section 2');
 		await form.getByLabelText('Progress').fill('Got halfway');
@@ -156,7 +156,7 @@ describe('14.3 Distraction capture', () => {
 
 		await page.getByRole('button', { name: 'Done' }).click();
 		await vi.waitFor(() => expect(focus.ended).not.toBeNull());
-		render(WrapUp, { session: focus.ended! });
+		await render(WrapUp, { session: focus.ended! });
 		await expect.element(page.getByText('Book the dentist')).toBeVisible();
 		await page.getByRole('button', { name: 'To inbox' }).click();
 		await expect.element(page.getByText('In your inbox')).toBeVisible();

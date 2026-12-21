@@ -1,9 +1,9 @@
 <script lang="ts">
 	// End-of-session review of parked thoughts (FR-05.3): each goes to the
 	// inbox or is let go. Links are shown as text and never opened.
-	import { ListDistractions, ReviewDistraction, type Distraction } from '$lib/api';
-	import { changes } from '$lib/changes.svelte';
-	import { attempt } from '$lib/toast.svelte';
+	import { ListDistractions, ReviewDistraction, type Distraction } from '#lib/api/index.ts';
+	import { changes } from '#lib/changes.svelte.ts';
+	import { attempt } from '#lib/toast.svelte.ts';
 
 	let { sessionId }: { sessionId: string } = $props();
 

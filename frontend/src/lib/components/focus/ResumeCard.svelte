@@ -3,11 +3,11 @@
 	// action, open questions and blockers. Editing saves a new revision.
 	import Play from '@lucide/svelte/icons/play';
 	import Pencil from '@lucide/svelte/icons/pencil';
-	import type { ResumeCard } from '$lib/api';
-	import { focus } from '$lib/focus.svelte';
-	import { formatDuration, timeAgo } from '$lib/format';
-	import { navigate } from '$lib/navigate';
-	import { toasts } from '$lib/toast.svelte';
+	import type { ResumeCard } from '#lib/api/index.ts';
+	import { focus } from '#lib/focus.svelte.ts';
+	import { formatDuration, timeAgo } from '#lib/format.ts';
+	import { navigate } from '#lib/navigate.ts';
+	import { toasts } from '#lib/toast.svelte.ts';
 	import ContextForm from './ContextForm.svelte';
 
 	let {

@@ -1,5 +1,5 @@
 // An in-memory stand-in for the focus, task and inbox commands, for workflow
-// tests, mocked over `$lib/api` (see `focus/workflows.svelte.spec.ts`).
+// tests, mocked over `#lib/api/index.ts` (see `focus/workflows.svelte.spec.ts`).
 // It follows the Rust rules that the workflows depend on, not every detail.
 
 import type {
@@ -17,7 +17,7 @@ import type {
 	StartInput,
 	Task,
 	TaskStatus
-} from '$lib/api';
+} from '#lib/api/index.ts';
 
 export interface FakeState {
 	tasks: Task[];

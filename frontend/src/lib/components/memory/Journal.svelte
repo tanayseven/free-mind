@@ -1,10 +1,17 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
-	import { GetJournal, GetPlan, SaveJournal, ListJournal, type Note, type Plan } from '$lib/api';
-	import { createAutosave } from '$lib/autosave.svelte';
-	import { changes } from '$lib/changes.svelte';
-	import { addDays, localToday, longDate } from '$lib/dates';
+	import {
+		GetJournal,
+		GetPlan,
+		SaveJournal,
+		ListJournal,
+		type Note,
+		type Plan
+	} from '#lib/api/index.ts';
+	import { createAutosave } from '#lib/autosave.svelte.ts';
+	import { changes } from '#lib/changes.svelte.ts';
+	import { addDays, localToday, longDate } from '#lib/dates.ts';
 
 	let { date, ondate }: { date: string; ondate: (date: string) => void } = $props();
 

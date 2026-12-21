@@ -1,9 +1,9 @@
 <script lang="ts">
 	// Optional, user-chosen energy for the day (PRD §7.3): a planning aid, not
 	// an assessment. Choosing again clears it.
-	import type { Energy } from '$lib/api';
-	import { dayPlan } from '$lib/plan.svelte';
-	import { attempt } from '$lib/toast.svelte';
+	import type { Energy } from '#lib/api/index.ts';
+	import { dayPlan } from '#lib/plan.svelte.ts';
+	import { attempt } from '#lib/toast.svelte.ts';
 
 	const levels: { value: Energy; label: string }[] = [
 		{ value: 'low', label: 'Low' },

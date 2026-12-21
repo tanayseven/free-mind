@@ -1,8 +1,8 @@
 // The phone's native side (Android): keeping its alarms and widget current,
 // and acting on what the app was opened for.
 
-import { Capture, SyncDevice, TakeLaunchAction } from '$lib/api';
-import { localToday } from '$lib/dates';
+import { Capture, SyncDevice, TakeLaunchAction } from '#lib/api/index.ts';
+import { localToday } from '#lib/dates.ts';
 
 /** Splits shared text into an inbox title (its first line) and the rest. */
 export function sharedCapture(text: string): { title: string; body: string | null } {

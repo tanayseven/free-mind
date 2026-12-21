@@ -7,20 +7,20 @@
 		TaskCounts,
 		type ResumeCard as Card,
 		type TaskCounts as Counts
-	} from '$lib/api';
-	import { blocking } from '$lib/blocking.svelte';
-	import { changes } from '$lib/changes.svelte';
-	import { localToday, longDate } from '$lib/dates';
-	import { focus } from '$lib/focus.svelte';
-	import { isMobile } from '$lib/platform';
-	import { sessionLabel } from '$lib/focus';
-	import BlockingSummary from '$lib/components/shell/BlockingSummary.svelte';
-	import ResumeCard from '$lib/components/focus/ResumeCard.svelte';
-	import { dayPlan } from '$lib/plan.svelte';
-	import DayPlanner from '$lib/components/planning/DayPlanner.svelte';
-	import EnergyPicker from '$lib/components/planning/EnergyPicker.svelte';
-	import Priorities from '$lib/components/planning/Priorities.svelte';
-	import Reflection from '$lib/components/planning/Reflection.svelte';
+	} from '#lib/api/index.ts';
+	import { blocking } from '#lib/blocking.svelte.ts';
+	import { changes } from '#lib/changes.svelte.ts';
+	import { localToday, longDate } from '#lib/dates.ts';
+	import { focus } from '#lib/focus.svelte.ts';
+	import { isMobile } from '#lib/platform.ts';
+	import { sessionLabel } from '#lib/focus.ts';
+	import BlockingSummary from '#lib/components/shell/BlockingSummary.svelte';
+	import ResumeCard from '#lib/components/focus/ResumeCard.svelte';
+	import { dayPlan } from '#lib/plan.svelte.ts';
+	import DayPlanner from '#lib/components/planning/DayPlanner.svelte';
+	import EnergyPicker from '#lib/components/planning/EnergyPicker.svelte';
+	import Priorities from '#lib/components/planning/Priorities.svelte';
+	import Reflection from '#lib/components/planning/Reflection.svelte';
 
 	let counts = $state<Counts | null>(null);
 	let cards = $state<Card[]>([]);
@@ -78,8 +78,10 @@
 						focus.session
 					)}
 				</h2>
+
 				<p class="font-mono text-sm text-muted-foreground tabular-nums">{focus.face}</p>
-				<a href={resolve('/focus')} class={link}>Back to it</a>
+
+				<a href={resolve('focus')} class={link}>Back to it</a>
 			</div>
 		</section>
 	{/if}
@@ -144,7 +146,7 @@
 				<p class="text-sm text-muted-foreground">
 					Pick one task and a length. Chitta keeps time and remembers where you stopped.
 				</p>
-				<a href={resolve('/focus')} class={link}>Start a session</a>
+				<a href={resolve('focus')} class={link}>Start a session</a>
 			</div>
 		</section>
 	{/if}
@@ -160,7 +162,7 @@
 							? 'Nothing due today.'
 							: `${counts.today} task${counts.today === 1 ? '' : 's'} for today.`}
 					</p>
-					<a href="{resolve('/tasks')}?view=today" class={link}>Open Today</a>
+					<a href="{resolve('tasks')}?view=today" class={link}>Open Today</a>
 				</div>
 			</section>
 			<section class={card}>
@@ -172,7 +174,7 @@
 							? 'All sorted.'
 							: `${counts.inbox} item${counts.inbox === 1 ? '' : 's'} to sort when you're ready.`}
 					</p>
-					<a href="{resolve('/tasks')}?view=inbox" class={link}>Open Inbox</a>
+					<a href="{resolve('tasks')}?view=inbox" class={link}>Open Inbox</a>
 				</div>
 			</section>
 		</div>
@@ -194,7 +196,7 @@
 				{:else}
 					<p class="text-sm text-muted-foreground">Connecting…</p>
 				{/if}
-				<a href={resolve('/settings/blocking')} class={link}>Blocking settings</a>
+				<a href={resolve('settings/blocking')} class={link}>Blocking settings</a>
 			</div>
 		</section>
 	{/if}

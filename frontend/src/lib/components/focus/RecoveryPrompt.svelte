@@ -2,12 +2,12 @@
 	// Shown at startup when a session was still open when Chitta closed:
 	// pick it up, or end it and note where you left off.
 	import { Dialog } from 'bits-ui';
-	import { GetResumeCard, type ResumeCard as Card } from '$lib/api';
-	import { focus } from '$lib/focus.svelte';
-	import { sessionLabel } from '$lib/focus';
-	import { formatDuration } from '$lib/format';
-	import { navigate } from '$lib/navigate';
-	import { attempt } from '$lib/toast.svelte';
+	import { GetResumeCard, type ResumeCard as Card } from '#lib/api/index.ts';
+	import { focus } from '#lib/focus.svelte.ts';
+	import { sessionLabel } from '#lib/focus.ts';
+	import { formatDuration } from '#lib/format.ts';
+	import { navigate } from '#lib/navigate.ts';
+	import { attempt } from '#lib/toast.svelte.ts';
 	import ResumeCard from './ResumeCard.svelte';
 
 	let card = $state<Card | null>(null);

@@ -5,13 +5,13 @@
 	import Play from '@lucide/svelte/icons/play';
 	import Square from '@lucide/svelte/icons/square';
 	import Check from '@lucide/svelte/icons/check';
-	import type { ContextFields, Session } from '$lib/api';
-	import { CatchDistraction, ListDistractions } from '$lib/api';
-	import { focus, contextPrefill } from '$lib/focus.svelte';
-	import { sessionLabel } from '$lib/focus';
-	import { formatDuration } from '$lib/format';
-	import { isTyping } from '$lib/navigation';
-	import { attempt } from '$lib/toast.svelte';
+	import type { ContextFields, Session } from '#lib/api/index.ts';
+	import { CatchDistraction, ListDistractions } from '#lib/api/index.ts';
+	import { focus, contextPrefill } from '#lib/focus.svelte.ts';
+	import { sessionLabel } from '#lib/focus.ts';
+	import { formatDuration } from '#lib/format.ts';
+	import { isTyping } from '#lib/navigation.ts';
+	import { attempt } from '#lib/toast.svelte.ts';
 	import ContextForm from './ContextForm.svelte';
 
 	// Follows the store, falling back to the last session it was given for the

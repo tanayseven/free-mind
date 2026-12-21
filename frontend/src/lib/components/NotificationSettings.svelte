@@ -1,11 +1,11 @@
 <script lang="ts">
 	// Each kind of interruption can be turned off on its own (FR-08.3).
 	import { onMount } from 'svelte';
-	import type { AlarmAccess, Preferences } from '$lib/api';
-	import { GetAlarmAccess, OpenAlarmSettings } from '$lib/api';
-	import { isMobile } from '$lib/platform';
-	import { dayPlan } from '$lib/plan.svelte';
-	import { attempt } from '$lib/toast.svelte';
+	import type { AlarmAccess, Preferences } from '#lib/api/index.ts';
+	import { GetAlarmAccess, OpenAlarmSettings } from '#lib/api/index.ts';
+	import { isMobile } from '#lib/platform.ts';
+	import { dayPlan } from '#lib/plan.svelte.ts';
+	import { attempt } from '#lib/toast.svelte.ts';
 
 	const toggles: { key: keyof Preferences; label: string; hint: string }[] = [
 		{

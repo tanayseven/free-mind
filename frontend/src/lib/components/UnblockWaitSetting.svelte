@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Check } from '@lucide/svelte';
-	import { blocking } from '$lib/blocking.svelte';
+	import { blocking } from '#lib/blocking.svelte.ts';
 
 	const waitPresets = [10, 30, 60, 120];
 	const MIN_WAIT = 1;

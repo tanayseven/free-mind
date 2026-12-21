@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { focus } from '$lib/focus.svelte';
-	import FocusSetup from '$lib/components/focus/FocusSetup.svelte';
-	import FocusSession from '$lib/components/focus/FocusSession.svelte';
-	import WrapUp from '$lib/components/focus/WrapUp.svelte';
+	import { focus } from '#lib/focus.svelte.ts';
+	import FocusSetup from '#lib/components/focus/FocusSetup.svelte';
+	import FocusSession from '#lib/components/focus/FocusSession.svelte';
+	import WrapUp from '#lib/components/focus/WrapUp.svelte';
 
 	const taskId = $derived(page.url.searchParams.get('task'));
 </script>

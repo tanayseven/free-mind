@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Session } from '$lib/api';
+import type { Session } from '#lib/api/index.ts';
 import { elapsedAt, remainingAt, sessionLabel } from './focus';
 
 const MIN = 60_000;

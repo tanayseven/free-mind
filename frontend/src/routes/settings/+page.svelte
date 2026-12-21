@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { Monitor, Sun, Moon } from '@lucide/svelte';
-	import type { ThemePreference } from '$lib/theme';
-	import { appearance } from '$lib/appearance.svelte';
-	import About from '$lib/components/About.svelte';
-	import DataSettings from '$lib/components/DataSettings.svelte';
-	import NotificationSettings from '$lib/components/NotificationSettings.svelte';
+	import type { ThemePreference } from '#lib/theme.ts';
+	import { appearance } from '#lib/appearance.svelte.ts';
+	import About from '#lib/components/About.svelte';
+	import DataSettings from '#lib/components/DataSettings.svelte';
+	import NotificationSettings from '#lib/components/NotificationSettings.svelte';
 
 	const themes: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
 		{ value: 'system', label: 'System', icon: Monitor },

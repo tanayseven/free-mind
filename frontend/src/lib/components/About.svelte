@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { BrowserOpenURL } from '$lib/api';
+	import { BrowserOpenURL } from '#lib/api/index.ts';
 	import {
 		Tooltip,
 		TooltipContent,
 		TooltipTrigger,
 		TooltipProvider
-	} from '@/components/ui/tooltip';
+	} from '#lib/components/ui/tooltip/index.ts';
 </script>
 
 <p class="text-sm text-muted-foreground">

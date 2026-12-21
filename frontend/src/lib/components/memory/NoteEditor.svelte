@@ -12,10 +12,10 @@
 		UnlinkNote,
 		type Linked,
 		type LinkTarget
-	} from '$lib/api';
-	import { createAutosave } from '$lib/autosave.svelte';
-	import { changes } from '$lib/changes.svelte';
-	import { toasts } from '$lib/toast.svelte';
+	} from '#lib/api/index.ts';
+	import { createAutosave } from '#lib/autosave.svelte.ts';
+	import { changes } from '#lib/changes.svelte.ts';
+	import { toasts } from '#lib/toast.svelte.ts';
 	import Markdown from './Markdown.svelte';
 	import LinkPicker from './LinkPicker.svelte';
 
@@ -100,9 +100,10 @@
 	<p class="p-6 text-sm text-muted-foreground">This note no longer exists.</p>
 {:else if loadedId}
 	<div class="flex min-h-0 flex-1 flex-col gap-3 p-4 md:p-6">
-		<a href={resolve('/memory')} class="w-fit text-sm text-primary hover:underline md:hidden">
+		<a href={resolve('memory')} class="w-fit text-sm text-primary hover:underline md:hidden">
 			← All notes
 		</a>
+
 		<div class="flex items-center gap-3">
 			<input
 				bind:value={title}
@@ -118,6 +119,7 @@
 			>
 				{saveText}
 			</span>
+
 			<div role="radiogroup" aria-label="Mode" class="inline-flex gap-1 rounded-lg bg-muted p-1">
 				{#each [false, true] as p (p)}
 					<button
@@ -175,10 +177,11 @@
 								/>{/if}
 							<a
 								class="hover:underline"
-								href="{resolve('/tasks')}?{l.entity === 'task' ? 'task' : 'project'}={l.id}"
+								href="{resolve('tasks')}?{l.entity === 'task' ? 'task' : 'project'}={l.id}"
 							>
 								{l.title}
 							</a>
+
 							<button
 								aria-label="Unlink {l.title}"
 								class="text-muted-foreground hover:text-foreground"

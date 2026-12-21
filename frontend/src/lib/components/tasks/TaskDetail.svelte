@@ -21,14 +21,14 @@
 		type Project,
 		type Linked,
 		type Level
-	} from '$lib/api';
-	import { addDays, dueLabel, longDate } from '$lib/dates';
-	import { changes } from '$lib/changes.svelte';
-	import { toasts } from '$lib/toast.svelte';
-	import { focus } from '$lib/focus.svelte';
-	import { formatDuration } from '$lib/format';
-	import { navigate } from '$lib/navigate';
-	import ResumeCard from '$lib/components/focus/ResumeCard.svelte';
+	} from '#lib/api/index.ts';
+	import { addDays, dueLabel, longDate } from '#lib/dates.ts';
+	import { changes } from '#lib/changes.svelte.ts';
+	import { toasts } from '#lib/toast.svelte.ts';
+	import { focus } from '#lib/focus.svelte.ts';
+	import { formatDuration } from '#lib/format.ts';
+	import { navigate } from '#lib/navigate.ts';
+	import ResumeCard from '#lib/components/focus/ResumeCard.svelte';
 	import TaskReminders from './TaskReminders.svelte';
 
 	let {
@@ -392,7 +392,7 @@
 				<span class={label}>Linked notes</span>
 				{#each notes as n (n.id)}
 					<a
-						href="{resolve('/memory')}?note={n.id}"
+						href="{resolve('memory')}?note={n.id}"
 						class="flex items-center gap-2 text-sm text-primary hover:underline"
 					>
 						<FileText class="size-3.5" />

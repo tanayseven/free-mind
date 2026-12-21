@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { Switch } from '@/components/ui/switch';
-	import * as Alert from '$lib/components/ui/alert/index.js';
+	import { Switch } from '#lib/components/ui/switch/index.ts';
+	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Search, Pencil, Check, X, Trash2, Plus, ChevronRight } from '@lucide/svelte';
 	import InfoIcon from '@lucide/svelte/icons/info';
 	import { SvelteSet } from 'svelte/reactivity';
-	import { normalizeDomain, parseDomainList } from '$lib/domains';
-	import type { WebsiteEntry } from '$lib/api';
+	import { normalizeDomain, parseDomainList } from '#lib/domains.ts';
+	import type { WebsiteEntry } from '#lib/api/index.ts';
 
 	let {
 		websites = $bindable<WebsiteEntry[]>([]),

@@ -3,9 +3,9 @@
 	// that time, it fires when Chitta next starts.
 	import Bell from '@lucide/svelte/icons/bell';
 	import X from '@lucide/svelte/icons/x';
-	import { CreateReminder, DeleteReminder, TaskReminders, type Reminder } from '$lib/api';
-	import { toLocalDate } from '$lib/dates';
-	import { attempt } from '$lib/toast.svelte';
+	import { CreateReminder, DeleteReminder, TaskReminders, type Reminder } from '#lib/api/index.ts';
+	import { toLocalDate } from '#lib/dates.ts';
+	import { attempt } from '#lib/toast.svelte.ts';
 
 	let { taskId }: { taskId: string } = $props();
 
