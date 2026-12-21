@@ -36,29 +36,35 @@
 			{#if open.length > 1}
 				<button
 					class="ml-auto text-xs text-muted-foreground hover:text-foreground"
-					onclick={sendAll}>Send all to inbox</button
+					onclick={sendAll}
 				>
+					Send all to inbox
+				</button>
 			{/if}
 		</div>
 		<ul class="flex flex-col divide-y divide-border rounded-md border border-border">
 			{#each items as item (item.id)}
 				<li class="flex items-center gap-2 px-3 py-2 text-sm">
-					<span class="min-w-0 flex-1 break-words {item.reviewedAt ? 'text-muted-foreground' : ''}"
-						>{item.text}</span
-					>
+					<span class="min-w-0 flex-1 break-words {item.reviewedAt ? 'text-muted-foreground' : ''}">
+						{item.text}
+					</span>
 					{#if item.reviewedAt}
-						<span class="text-xs text-muted-foreground"
-							>{item.inboxItemId ? 'In your inbox' : 'Let go'}</span
-						>
+						<span class="text-xs text-muted-foreground">
+							{item.inboxItemId ? 'In your inbox' : 'Let go'}
+						</span>
 					{:else}
 						<button
 							class="rounded-md px-2 py-1 text-xs font-medium hover:bg-muted"
-							onclick={() => review(item, true)}>To inbox</button
+							onclick={() => review(item, true)}
 						>
+							To inbox
+						</button>
 						<button
 							class="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
-							onclick={() => review(item, false)}>Let it go</button
+							onclick={() => review(item, false)}
 						>
+							Let it go
+						</button>
 					{/if}
 				</li>
 			{/each}

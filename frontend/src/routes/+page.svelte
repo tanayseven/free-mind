@@ -97,8 +97,10 @@
 					</p>
 					<button
 						class="inline-flex h-8 w-fit items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-						onclick={() => (planning = true)}>Plan my day</button
+						onclick={() => (planning = true)}
 					>
+						Plan my day
+					</button>
 				</div>
 			</section>
 		{/if}
@@ -108,8 +110,10 @@
 				<h2 id="priorities-heading" class="text-sm font-semibold">Today's priorities</h2>
 				<button
 					class="ml-auto text-xs text-muted-foreground hover:text-foreground"
-					onclick={() => (planning = true)}>Change plan</button
+					onclick={() => (planning = true)}
 				>
+					Change plan
+				</button>
 			</div>
 			<Priorities />
 			{#if dayPlan.plan?.planningNote}

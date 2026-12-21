@@ -67,9 +67,9 @@
 				<div class="flex min-w-0 flex-1 flex-col gap-0.5">
 					<span class="text-sm font-medium">{item.title}</span>
 					{#if item.body}
-						<span class="line-clamp-2 text-sm whitespace-pre-line text-muted-foreground"
-							>{item.body}</span
-						>
+						<span class="line-clamp-2 text-sm whitespace-pre-line text-muted-foreground">
+							{item.body}
+						</span>
 					{/if}
 					<span class="text-xs text-muted-foreground">
 						{kindLabel[item.kind]} · {captured(item.createdAt)}

@@ -100,9 +100,9 @@
 	<p class="p-6 text-sm text-muted-foreground">This note no longer exists.</p>
 {:else if loadedId}
 	<div class="flex min-h-0 flex-1 flex-col gap-3 p-4 md:p-6">
-		<a href={resolve('/memory')} class="w-fit text-sm text-primary hover:underline md:hidden"
-			>← All notes</a
-		>
+		<a href={resolve('/memory')} class="w-fit text-sm text-primary hover:underline md:hidden">
+			← All notes
+		</a>
 		<div class="flex items-center gap-3">
 			<input
 				bind:value={title}
@@ -114,8 +114,10 @@
 			/>
 			<span
 				class="text-xs {autosave.state === 'error' ? 'text-destructive' : 'text-muted-foreground'}"
-				role="status">{saveText}</span
+				role="status"
 			>
+				{saveText}
+			</span>
 			<div role="radiogroup" aria-label="Mode" class="inline-flex gap-1 rounded-lg bg-muted p-1">
 				{#each [false, true] as p (p)}
 					<button
@@ -124,15 +126,19 @@
 						onclick={() => (preview = p)}
 						class="rounded-md px-2 py-0.5 text-xs font-medium {preview === p
 							? 'bg-background shadow-sm'
-							: 'text-muted-foreground'}">{p ? 'Preview' : 'Edit'}</button
+							: 'text-muted-foreground'}"
 					>
+						{p ? 'Preview' : 'Edit'}
+					</button>
 				{/each}
 			</div>
 			<button
 				aria-label="Delete note"
 				class="text-muted-foreground hover:text-foreground"
-				onclick={remove}><Trash2 class="size-4" /></button
+				onclick={remove}
 			>
+				<Trash2 class="size-4" />
+			</button>
 		</div>
 
 		{#if preview}
@@ -170,13 +176,16 @@
 							<a
 								class="hover:underline"
 								href="{resolve('/tasks')}?{l.entity === 'task' ? 'task' : 'project'}={l.id}"
-								>{l.title}</a
 							>
+								{l.title}
+							</a>
 							<button
 								aria-label="Unlink {l.title}"
 								class="text-muted-foreground hover:text-foreground"
-								onclick={() => unlink(l)}><X class="size-3.5" /></button
+								onclick={() => unlink(l)}
 							>
+								<X class="size-3.5" />
+							</button>
 						</li>
 					{/each}
 				</ul>

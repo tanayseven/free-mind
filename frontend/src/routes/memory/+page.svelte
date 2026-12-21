@@ -58,8 +58,10 @@
 					onclick={() => go(t.key === 'journal' ? { tab: 'journal' } : {})}
 					class="-mb-px border-b-2 px-3 pb-3 text-sm font-medium transition-colors {tab === t.key
 						? 'border-primary text-foreground'
-						: 'border-transparent text-muted-foreground hover:text-foreground'}">{t.label}</button
+						: 'border-transparent text-muted-foreground hover:text-foreground'}"
 				>
+					{t.label}
+				</button>
 			{/each}
 		</nav>
 	</div>

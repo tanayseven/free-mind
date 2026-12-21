@@ -122,27 +122,35 @@
 			<button
 				class="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
 				disabled={busy}
-				onclick={resume}><Play class="size-4" /> Resume</button
+				onclick={resume}
 			>
+				<Play class="size-4" /> Resume
+			</button>
 		{:else}
 			<button
 				class="inline-flex h-10 items-center gap-2 rounded-md border border-border px-5 text-sm font-medium hover:bg-muted"
 				disabled={busy}
-				onclick={pause}><Pause class="size-4" /> Pause</button
+				onclick={pause}
 			>
+				<Pause class="size-4" /> Pause
+			</button>
 		{/if}
 		<button
 			class="inline-flex h-10 items-center gap-2 rounded-md border border-border px-5 text-sm font-medium hover:bg-muted"
 			disabled={busy}
-			onclick={() => act(() => focus.end('stopped'))}><Square class="size-4" /> Stop</button
+			onclick={() => act(() => focus.end('stopped'))}
 		>
+			<Square class="size-4" /> Stop
+		</button>
 		<button
 			class="inline-flex h-10 items-center gap-2 rounded-md px-5 text-sm font-medium {focus.overtime
 				? 'bg-primary text-primary-foreground hover:bg-primary/90'
 				: 'border border-border hover:bg-muted'}"
 			disabled={busy}
-			onclick={() => act(() => focus.end('completed'))}><Check class="size-4" /> Done</button
+			onclick={() => act(() => focus.end('completed'))}
 		>
+			<Check class="size-4" /> Done
+		</button>
 	</div>
 
 	{#if paused && pauseContext}

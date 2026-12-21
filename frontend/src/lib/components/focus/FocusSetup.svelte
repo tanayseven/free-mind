@@ -214,8 +214,10 @@
 						custom = false;
 						chosen = true;
 						minutes = preset.minutes;
-					}}>{preset.label}</button
+					}}
 				>
+					{preset.label}
+				</button>
 			{/each}
 			<button
 				type="button"
@@ -225,8 +227,10 @@
 				onclick={() => {
 					custom = true;
 					chosen = true;
-				}}>Custom</button
+				}}
 			>
+				Custom
+			</button>
 		</div>
 		{#if custom}
 			<label class="flex items-center gap-2 text-sm">

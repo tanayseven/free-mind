@@ -102,8 +102,10 @@
 		<button
 			type="button"
 			class="self-start text-xs text-muted-foreground hover:text-foreground"
-			onclick={() => (showMore = true)}>Add questions, blockers or decisions</button
+			onclick={() => (showMore = true)}
 		>
+			Add questions, blockers or decisions
+		</button>
 	{/if}
 	{#if error}
 		<p class="text-sm text-destructive" role="alert">{error}</p>
@@ -113,14 +115,17 @@
 			type="submit"
 			disabled={saving}
 			class="inline-flex h-8 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
-			>{submitLabel}</button
 		>
+			{submitLabel}
+		</button>
 		{#if oncancel}
 			<button
 				type="button"
 				class="inline-flex h-8 items-center rounded-md px-3 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
-				onclick={oncancel}>{cancelLabel}</button
+				onclick={oncancel}
 			>
+				{cancelLabel}
+			</button>
 		{/if}
 		<span class="ml-auto text-xs text-muted-foreground">All optional · ⌘/Ctrl+Enter to save</span>
 	</div>

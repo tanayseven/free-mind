@@ -189,8 +189,10 @@
 		<button
 			aria-label="Close"
 			class="text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-			onclick={onclose}><X class="size-4" /></button
+			onclick={onclose}
 		>
+			<X class="size-4" />
+		</button>
 	</div>
 
 	{#if missing}
@@ -237,8 +239,10 @@
 					class="flex-1 rounded-md px-2 py-1 text-xs font-medium transition-colors {task.status ===
 					s.value
 						? 'bg-background text-foreground shadow-sm'
-						: 'text-muted-foreground hover:text-foreground'}">{s.label}</button
+						: 'text-muted-foreground hover:text-foreground'}"
 				>
+					{s.label}
+				</button>
 			{/each}
 		</div>
 
@@ -344,12 +348,16 @@
 				<div class="flex flex-wrap gap-2">
 					<button
 						class="rounded-md border border-input px-2 py-1 text-xs hover:bg-muted"
-						onclick={() => defer(addDays(today, 1))}>Tomorrow</button
+						onclick={() => defer(addDays(today, 1))}
 					>
+						Tomorrow
+					</button>
 					<button
 						class="rounded-md border border-input px-2 py-1 text-xs hover:bg-muted"
-						onclick={() => defer(addDays(today, 7))}>Next week</button
+						onclick={() => defer(addDays(today, 7))}
 					>
+						Next week
+					</button>
 					<input
 						type="date"
 						aria-label="Defer until"
@@ -376,8 +384,7 @@
 				onblur={save}
 				rows="5"
 				placeholder="Context, links, anything you'd otherwise have to remember"
-				class="{field} resize-y"
-			></textarea>
+				class="{field} resize-y"></textarea>
 		</label>
 
 		{#if notes.length}

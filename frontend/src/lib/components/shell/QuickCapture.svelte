@@ -97,20 +97,24 @@
 								class="rounded-md px-2 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none {kind ===
 								k.value
 									? 'bg-primary text-primary-foreground'
-									: 'bg-muted text-muted-foreground hover:text-foreground'}">{k.label}</button
+									: 'bg-muted text-muted-foreground hover:text-foreground'}"
 							>
+								{k.label}
+							</button>
 						{/each}
 					</div>
 					{#if !showBody}
 						<button
 							type="button"
 							class="text-xs text-muted-foreground hover:text-foreground"
-							onclick={() => (showBody = true)}>Add details</button
+							onclick={() => (showBody = true)}
 						>
+							Add details
+						</button>
 					{/if}
-					<span class="ml-auto hidden text-xs text-muted-foreground md:inline"
-						>Enter to save · Esc to close</span
-					>
+					<span class="ml-auto hidden text-xs text-muted-foreground md:inline">
+						Enter to save · Esc to close
+					</span>
 				</div>
 				{#if error}
 					<p class="text-sm text-destructive" role="alert">{error}</p>

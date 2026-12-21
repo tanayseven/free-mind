@@ -63,8 +63,10 @@
 			<button
 				class="ml-auto text-muted-foreground hover:text-foreground"
 				aria-label="Remove the reminder for {format(r.fireAt)}"
-				onclick={() => remove(r)}><X class="size-3.5" /></button
+				onclick={() => remove(r)}
 			>
+				<X class="size-3.5" />
+			</button>
 		</div>
 	{/each}
 	{#if adding}
@@ -84,13 +86,16 @@
 			<button
 				type="submit"
 				class="h-8 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground hover:bg-primary/90"
-				>Add</button
 			>
+				Add
+			</button>
 			<button
 				type="button"
 				class="h-8 px-2 text-xs text-muted-foreground hover:text-foreground"
-				onclick={() => (adding = false)}>Cancel</button
+				onclick={() => (adding = false)}
 			>
+				Cancel
+			</button>
 		</form>
 	{:else}
 		<button
@@ -98,7 +103,9 @@
 			onclick={() => {
 				when = defaultTime();
 				adding = true;
-			}}>Remind me…</button
+			}}
 		>
+			Remind me…
+		</button>
 	{/if}
 </div>

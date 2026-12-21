@@ -32,8 +32,10 @@
 				class="rounded-md px-3 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none {dayPlan.energy ===
 				level.value
 					? 'bg-background text-foreground shadow-sm'
-					: 'text-muted-foreground hover:text-foreground'}">{level.label}</button
+					: 'text-muted-foreground hover:text-foreground'}"
 			>
+				{level.label}
+			</button>
 		{/each}
 	</div>
 	<span class="text-xs text-muted-foreground">
