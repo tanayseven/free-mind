@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: jdx/mise-action@v4
+      - uses: jdx/mise-action@v5
 
       - name: Cache npm downloads
         uses: actions/cache@v6
@@ -120,7 +120,7 @@ jobs:
           sudo rm -rf ~/apt-archives/partial ~/apt-archives/lock
           sudo chown -R "$USER" ~/apt-archives
 
-      - uses: jdx/mise-action@v4
+      - uses: jdx/mise-action@v5
 
       - uses: Swatinem/rust-cache@v2
         with:
