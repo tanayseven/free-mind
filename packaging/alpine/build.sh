@@ -25,7 +25,9 @@ chown -R builder "$work"
 # install the package with --allow-untrusted; it's only trusted here so
 # abuild can index the package it just built.
 su builder -c "abuild-keygen -a -n"
-cp /home/builder/.abuild/*.rsa.pub /etc/apk/keys/
+# Newer abuild keeps keys in ~/.config/abuild, older in ~/.abuild.
+find /home/builder/.config/abuild /home/builder/.abuild -name '*.rsa.pub' -exec cp {} /etc/apk/keys/ \; 2>/dev/null || true
+ls /etc/apk/keys/builder-*.rsa.pub >/dev/null
 su builder -c "cd $work && abuild checksum && REPODEST=$work/repo abuild -r"
 
 arch=$(apk --print-arch)
