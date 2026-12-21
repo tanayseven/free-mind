@@ -474,7 +474,7 @@ jobs:
         run: |
           version=$(node -p "require('./src-tauri/tauri.conf.json').version")
           git archive --prefix="chitta-$version/" -o "chitta-$version.tar.gz" HEAD
-          docker run --rm -v "$PWD:/src" -w /src alpine:3.23 sh packaging/alpine/build.sh "$version"
+          docker run --rm -v "$PWD:/src" -w /src alpine:3.25 sh packaging/alpine/build.sh "$version"
 
       - uses: actions/upload-artifact@v4
         with:
