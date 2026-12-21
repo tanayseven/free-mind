@@ -125,8 +125,10 @@
 					<p class="max-w-sm text-center text-xs text-muted-foreground">
 						To block for a set time, start a <a
 							href={resolve('/focus')}
-							class="font-medium text-primary hover:underline">focus session</a
-						> and tick “Block distracting websites”. Blocking ends with the session.
+							class="font-medium text-primary hover:underline"
+						>
+							focus session
+						</a> and tick “Block distracting websites”. Blocking ends with the session.
 					</p>
 				</TabsContent>
 

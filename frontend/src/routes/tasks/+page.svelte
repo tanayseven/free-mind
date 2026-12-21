@@ -274,8 +274,10 @@
 			<span class="text-xs font-medium text-muted-foreground">Projects</span>
 			<button
 				class="text-xs text-muted-foreground hover:text-foreground"
-				onclick={() => (addingArea = !addingArea)}>{addingArea ? 'Cancel' : 'New area'}</button
+				onclick={() => (addingArea = !addingArea)}
 			>
+				{addingArea ? 'Cancel' : 'New area'}
+			</button>
 		</div>
 		{#if addingArea}
 			<form
@@ -310,22 +312,26 @@
 					{:else}
 						<span
 							class="flex-1 truncate text-xs font-semibold tracking-wide text-muted-foreground uppercase"
-							>{group.area.name}</span
 						>
+							{group.area.name}
+						</span>
 						<button
 							aria-label="Rename {group.area.name}"
 							class="opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
 							onclick={() => {
 								renaming = group.area!.id;
 								renameTo = group.area!.name;
-							}}><Pencil class="size-3 text-muted-foreground" /></button
+							}}
 						>
+							<Pencil class="size-3 text-muted-foreground" />
+						</button>
 						<button
 							aria-label="Archive {group.area.name}"
 							class="opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
 							onclick={() => archiveArea(group.area!)}
-							><Archive class="size-3 text-muted-foreground" /></button
 						>
+							<Archive class="size-3 text-muted-foreground" />
+						</button>
 					{/if}
 				</div>
 			{/if}

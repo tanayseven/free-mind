@@ -58,12 +58,16 @@
 				<div class="flex flex-wrap justify-end gap-2">
 					<button
 						class="inline-flex h-9 items-center rounded-md px-4 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
-						onclick={end}>End it and note where I was</button
+						onclick={end}
 					>
+						End it and note where I was
+					</button>
 					<button
 						class="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-						onclick={pickUp}>Pick it up</button
+						onclick={pickUp}
 					>
+						Pick it up
+					</button>
 				</div>
 			{/if}
 		</Dialog.Content>

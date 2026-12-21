@@ -40,11 +40,15 @@
 		<button
 			class="inline-flex h-8 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
 			disabled={!text.trim()}
-			onclick={save}>Save</button
+			onclick={save}
 		>
+			Save
+		</button>
 		<button
 			class="inline-flex h-8 items-center rounded-md px-3 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
-			onclick={() => attempt(() => dayPlan.dismissReflection())}>Not today</button
+			onclick={() => attempt(() => dayPlan.dismissReflection())}
 		>
+			Not today
+		</button>
 	</div>
 </section>

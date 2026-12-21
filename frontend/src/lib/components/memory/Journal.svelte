@@ -44,19 +44,23 @@
 			<button
 				aria-label="Previous day"
 				class="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-				onclick={() => ondate(addDays(date, -1))}><ChevronLeft class="size-4" /></button
+				onclick={() => ondate(addDays(date, -1))}
 			>
+				<ChevronLeft class="size-4" />
+			</button>
 			<h2 class="text-xl font-semibold">{date === today ? 'Today' : longDate(date)}</h2>
 			<button
 				aria-label="Next day"
 				disabled={date >= today}
 				class="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30"
-				onclick={() => ondate(addDays(date, 1))}><ChevronRight class="size-4" /></button
+				onclick={() => ondate(addDays(date, 1))}
 			>
+				<ChevronRight class="size-4" />
+			</button>
 			{#if date !== today}
-				<button class="text-sm text-primary hover:underline" onclick={() => ondate(today)}
-					>Back to today</button
-				>
+				<button class="text-sm text-primary hover:underline" onclick={() => ondate(today)}>
+					Back to today
+				</button>
 			{/if}
 			<span class="ml-auto text-xs text-muted-foreground" role="status">
 				{autosave.state === 'saved' ? 'Saved' : autosave.state === 'saving' ? 'Saving…' : ''}

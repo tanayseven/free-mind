@@ -80,17 +80,18 @@
 					<li class="flex items-center gap-3 rounded-md bg-muted/40 px-3 py-2">
 						<div class="flex min-w-0 flex-1 flex-col">
 							<span class="text-sm">{task.title}</span>
-							<span class="text-xs text-muted-foreground"
-								>{carriedLabel(carried.fromDate, dayPlan.date)}</span
-							>
+							<span class="text-xs text-muted-foreground">
+								{carriedLabel(carried.fromDate, dayPlan.date)}
+							</span>
 						</div>
 						<button
 							class={addButton}
 							disabled={full}
 							aria-label="Add {task.title} to today"
 							onclick={() => attempt(() => dayPlan.add(task.id, carried!.fromDate))}
-							><Plus class="size-3" /> Today</button
 						>
+							<Plus class="size-3" /> Today
+						</button>
 					</li>
 				{/each}
 			</ul>
@@ -109,23 +110,26 @@
 								<span class="text-xs text-muted-foreground">Next: {s.task.nextAction}</span>
 							{/if}
 							{#if s.reasons.length}
-								<span class="text-xs text-muted-foreground"
-									>{s.reasons.map((r) => reasonText(r, s.task, dayPlan.date)).join(' · ')}</span
-								>
+								<span class="text-xs text-muted-foreground">
+									{s.reasons.map((r) => reasonText(r, s.task, dayPlan.date)).join(' · ')}
+								</span>
 							{/if}
 						</div>
 						<button
 							class="shrink-0 text-xs text-muted-foreground hover:text-foreground"
 							aria-label="Not today: {s.task.title}"
-							onclick={() => (skipped = [...skipped, s.task.id])}>Not today</button
+							onclick={() => (skipped = [...skipped, s.task.id])}
 						>
+							Not today
+						</button>
 						<button
 							class={addButton}
 							disabled={full}
 							aria-label="Add {s.task.title} to today"
 							onclick={() => attempt(() => dayPlan.add(s.task.id))}
-							><Plus class="size-3" /> Today</button
 						>
+							<Plus class="size-3" /> Today
+						</button>
 					</li>
 				{/each}
 			</ul>
@@ -154,6 +158,8 @@
 		onclick={() => {
 			saveNote();
 			ondone();
-		}}>Done planning</button
+		}}
 	>
+		Done planning
+	</button>
 </section>

@@ -65,15 +65,17 @@
 					class="text-left text-sm font-medium hover:underline {done
 						? 'text-muted-foreground line-through'
 						: ''}"
-					onclick={() => navigate('/tasks', { task: item.task.id })}>{item.task.title}</button
+					onclick={() => navigate('/tasks', { task: item.task.id })}
 				>
+					{item.task.title}
+				</button>
 				{#if item.task.nextAction && !done}
 					<span class="text-xs text-muted-foreground">Next: {item.task.nextAction}</span>
 				{/if}
 				{#if item.carriedFromDate}
-					<span class="text-xs text-muted-foreground"
-						>{carriedLabel(item.carriedFromDate, dayPlan.date)}</span
-					>
+					<span class="text-xs text-muted-foreground">
+						{carriedLabel(item.carriedFromDate, dayPlan.date)}
+					</span>
 				{/if}
 			</div>
 			<div class="flex shrink-0 items-center gap-0.5">
@@ -84,28 +86,33 @@
 						title={focus.session ? 'Finish the current session first' : 'Focus on this'}
 						disabled={focus.session !== null}
 						onclick={() => navigate('/focus', { task: item.task.id })}
-						><Play class="size-3.5" /></button
 					>
+						<Play class="size-3.5" />
+					</button>
 				{/if}
 				<button
 					class={icon}
 					aria-label="Move {item.task.title} up"
 					disabled={i === 0}
 					onclick={() => reorder(move(dayPlan.taskIds, item.task.id, -1))}
-					><ArrowUp class="size-3.5" /></button
 				>
+					<ArrowUp class="size-3.5" />
+				</button>
 				<button
 					class={icon}
 					aria-label="Move {item.task.title} down"
 					disabled={i === items.length - 1}
 					onclick={() => reorder(move(dayPlan.taskIds, item.task.id, 1))}
-					><ArrowDown class="size-3.5" /></button
 				>
+					<ArrowDown class="size-3.5" />
+				</button>
 				<button
 					class={icon}
 					aria-label="Take {item.task.title} off today"
-					onclick={() => attempt(() => dayPlan.remove(item.task.id))}><X class="size-3.5" /></button
+					onclick={() => attempt(() => dayPlan.remove(item.task.id))}
 				>
+					<X class="size-3.5" />
+				</button>
 			</div>
 		</li>
 	{/each}

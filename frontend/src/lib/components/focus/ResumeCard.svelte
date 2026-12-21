@@ -45,8 +45,10 @@
 		{#if showTitle}
 			<button
 				class="text-left text-sm font-semibold hover:underline"
-				onclick={() => navigate('/tasks', { task: card.taskId })}>{card.taskTitle}</button
+				onclick={() => navigate('/tasks', { task: card.taskId })}
 			>
+				{card.taskTitle}
+			</button>
 		{:else}
 			<h3 class="text-sm font-semibold">Where you left off</h3>
 		{/if}

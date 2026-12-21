@@ -33,16 +33,20 @@
 				role="radio"
 				aria-checked={value === minutes}
 				class="{chip} {value === minutes ? on : off}"
-				onclick={() => pick(minutes)}>{formatMinutes(minutes)}</button
+				onclick={() => pick(minutes)}
 			>
+				{formatMinutes(minutes)}
+			</button>
 		{/each}
 		<button
 			type="button"
 			role="radio"
 			aria-checked={custom}
 			class="{chip} {custom ? on : off}"
-			onclick={() => (customOpen = true)}>Other</button
+			onclick={() => (customOpen = true)}
 		>
+			Other
+		</button>
 		{#if value !== null}
 			<button
 				type="button"
@@ -50,8 +54,10 @@
 				onclick={() => {
 					customOpen = false;
 					onchange(null);
-				}}>Clear</button
+				}}
 			>
+				Clear
+			</button>
 		{/if}
 	</div>
 	{#if custom}

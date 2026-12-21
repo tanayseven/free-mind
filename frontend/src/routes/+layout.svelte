@@ -177,14 +177,16 @@
 			aria-label="Search"
 			onclick={() => (searchOpen = true)}
 			class="ml-auto rounded-md p-2 text-muted-foreground hover:text-foreground"
-			><SearchIcon class="size-5" /></button
 		>
+			<SearchIcon class="size-5" />
+		</button>
 		<a
 			href={resolve('/settings')}
 			aria-label="Settings"
 			class="rounded-md p-2 text-muted-foreground hover:text-foreground"
-			><Settings class="size-5" /></a
 		>
+			<Settings class="size-5" />
+		</a>
 	</header>
 
 	<nav
@@ -224,15 +226,18 @@
 				{#if d.href === '/tasks' && inboxCount > 0}
 					<span
 						class="ml-auto rounded-full bg-muted px-1.5 text-xs text-muted-foreground"
-						title="{inboxCount} in your inbox">{inboxCount}</span
+						title="{inboxCount} in your inbox"
 					>
+						{inboxCount}
+					</span>
 				{/if}
 				{#if d.href === '/focus' && focus.session}
 					<span
 						class="ml-auto font-mono text-xs text-muted-foreground tabular-nums"
 						title={focus.session.status === 'paused' ? 'Paused' : 'Focus session running'}
-						>{focus.session.status === 'paused' ? 'paused' : focus.face}</span
 					>
+						{focus.session.status === 'paused' ? 'paused' : focus.face}
+					</span>
 				{/if}
 			</a>
 		{/each}
@@ -261,8 +266,9 @@
 					aria-label="Capture"
 					onclick={() => (captureOpen = true)}
 					class="my-1.5 flex w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xs"
-					><Plus class="size-6" /></button
 				>
+					<Plus class="size-6" />
+				</button>
 			{/if}
 			<a
 				href={resolve(d.href)}
@@ -280,8 +286,9 @@
 				{#if d.href === '/tasks' && inboxCount > 0}
 					<span
 						class="absolute top-1 right-1/4 rounded-full bg-primary px-1 text-[10px] text-primary-foreground"
-						>{inboxCount}</span
 					>
+						{inboxCount}
+					</span>
 				{/if}
 			</a>
 		{/each}

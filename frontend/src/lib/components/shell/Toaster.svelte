@@ -27,8 +27,10 @@
 			{#if toast.undo}
 				<button
 					class="shrink-0 font-medium text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-					onclick={() => undo(toast)}>Undo</button
+					onclick={() => undo(toast)}
 				>
+					Undo
+				</button>
 			{/if}
 			<button
 				aria-label="Dismiss"

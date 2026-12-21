@@ -129,17 +129,17 @@
 							<span class="flex min-w-0 flex-1 flex-col">
 								<span class="truncate text-sm font-medium">
 									{#each splitHighlights(hit.title || 'Untitled') as part, j (j)}
-										{#if part.match}<mark class="rounded-sm bg-primary/20 text-inherit"
-												>{part.text}</mark
-											>{:else}{part.text}{/if}
+										{#if part.match}<mark class="rounded-sm bg-primary/20 text-inherit">
+												{part.text}
+											</mark>{:else}{part.text}{/if}
 									{/each}
 								</span>
 								{#if hit.snippet}
 									<span class="line-clamp-2 text-xs text-muted-foreground">
 										{#each splitHighlights(hit.snippet) as part, j (j)}
-											{#if part.match}<mark class="rounded-sm bg-primary/20 text-inherit"
-													>{part.text}</mark
-												>{:else}{part.text}{/if}
+											{#if part.match}<mark class="rounded-sm bg-primary/20 text-inherit">
+													{part.text}
+												</mark>{:else}{part.text}{/if}
 										{/each}
 									</span>
 								{/if}
