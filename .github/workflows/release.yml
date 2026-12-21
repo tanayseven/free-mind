@@ -200,7 +200,7 @@ jobs:
           "TAURI_EXTRA_ARGS=$env:TAURI_EXTRA_ARGS --config $config" >> $env:GITHUB_ENV
 
       - name: Build and publish
-        uses: tauri-apps/tauri-action@v0
+        uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
