@@ -32,7 +32,7 @@ async function startOnFirstTask() {
 	await expect.element(report).toBeChecked();
 	await page.getByRole('button', { name: 'Start focusing' }).click();
 	await vi.waitFor(() => expect(focus.session).not.toBeNull());
-	setup.unmount();
+	await setup.unmount();
 	// The page passes the store's session, which pausing replaces.
 	return render(FocusSession, { session: focus.session! });
 }

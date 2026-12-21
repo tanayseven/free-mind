@@ -34,6 +34,8 @@ export default defineConfig({
 					browser: {
 						enabled: true,
 						provider: playwright(),
+						// Vitest 5 matches locator text exactly by default; the tests use substrings.
+						locators: { exact: false },
 						instances: [{ browser: 'chromium' }]
 					},
 					include: ['src/**/*.svelte.{test,spec}.{js,ts}'],
