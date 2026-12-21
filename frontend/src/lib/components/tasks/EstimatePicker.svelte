@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Rough time a task needs: a few quick choices, or a custom number of minutes.
-	import { ESTIMATES, formatMinutes } from '$lib/estimates';
+	import { ESTIMATES, formatMinutes } from '#lib/estimates.ts';
 
 	let {
 		value,

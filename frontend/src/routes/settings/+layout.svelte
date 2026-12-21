@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import type { Pathname } from '$app/types';
-	import { isMobile } from '$lib/platform';
+	import type { RouteId } from '$app/types';
+	import { isMobile } from '#lib/platform.ts';
 
 	let { children } = $props();
 
-	const all: { href: Pathname; label: string }[] = [
+	const all: { href: RouteId; label: string }[] = [
 		{ href: '/settings', label: 'General' },
 		{ href: '/settings/blocking', label: 'Distraction blocking' }
 	];

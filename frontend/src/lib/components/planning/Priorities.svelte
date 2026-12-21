@@ -5,12 +5,12 @@
 	import ArrowDown from '@lucide/svelte/icons/arrow-down';
 	import Play from '@lucide/svelte/icons/play';
 	import X from '@lucide/svelte/icons/x';
-	import { SetTaskStatus, type PlanItem } from '$lib/api';
-	import { focus } from '$lib/focus.svelte';
-	import { navigate } from '$lib/navigate';
-	import { dayPlan } from '$lib/plan.svelte';
-	import { carriedLabel, move, moveTo } from '$lib/planning';
-	import { attempt, toasts } from '$lib/toast.svelte';
+	import { SetTaskStatus, type PlanItem } from '#lib/api/index.ts';
+	import { focus } from '#lib/focus.svelte.ts';
+	import { navigate } from '#lib/navigate.ts';
+	import { dayPlan } from '#lib/plan.svelte.ts';
+	import { carriedLabel, move, moveTo } from '#lib/planning.ts';
+	import { attempt, toasts } from '#lib/toast.svelte.ts';
 
 	const items = $derived(dayPlan.plan?.items ?? []);
 	let dragging = $state<string | null>(null);

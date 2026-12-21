@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Dialog } from 'bits-ui';
-	import { Capture, type CaptureKind } from '$lib/api';
-	import { changes } from '$lib/changes.svelte';
-	import { toasts } from '$lib/toast.svelte';
+	import { Capture, type CaptureKind } from '#lib/api/index.ts';
+	import { changes } from '#lib/changes.svelte.ts';
+	import { toasts } from '#lib/toast.svelte.ts';
 
 	let { open = $bindable(false) }: { open?: boolean } = $props();
 

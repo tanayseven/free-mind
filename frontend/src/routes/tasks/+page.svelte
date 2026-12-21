@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { formatMinutes, totalEstimate } from '$lib/estimates';
-	import { navigate } from '$lib/navigate';
-	import type { Query } from '$lib/navigation';
+	import { formatMinutes, totalEstimate } from '#lib/estimates.ts';
+	import { navigate } from '#lib/navigate.ts';
+	import type { Query } from '#lib/navigation.ts';
 	import { page } from '$app/state';
 	import {
 		Inbox,
@@ -38,14 +38,14 @@
 		type Project,
 		type Task,
 		type TaskView
-	} from '$lib/api';
-	import { changes } from '$lib/changes.svelte';
-	import { localToday } from '$lib/dates';
-	import { toasts, attempt } from '$lib/toast.svelte';
-	import TaskRow from '$lib/components/tasks/TaskRow.svelte';
-	import AddTask from '$lib/components/tasks/AddTask.svelte';
-	import InboxList from '$lib/components/tasks/InboxList.svelte';
-	import TaskDetail from '$lib/components/tasks/TaskDetail.svelte';
+	} from '#lib/api/index.ts';
+	import { changes } from '#lib/changes.svelte.ts';
+	import { localToday } from '#lib/dates.ts';
+	import { toasts, attempt } from '#lib/toast.svelte.ts';
+	import TaskRow from '#lib/components/tasks/TaskRow.svelte';
+	import AddTask from '#lib/components/tasks/AddTask.svelte';
+	import InboxList from '#lib/components/tasks/InboxList.svelte';
+	import TaskDetail from '#lib/components/tasks/TaskDetail.svelte';
 
 	type ViewKey = TaskView | 'inbox';
 

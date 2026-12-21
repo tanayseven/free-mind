@@ -2,7 +2,7 @@
 	// Where the user left off (FR-06.1–06.3). Every field is optional and starts
 	// from the last saved context; saving appends a new one.
 	import { untrack } from 'svelte';
-	import { SaveContext, type ContextFields, type SessionContext } from '$lib/api';
+	import { SaveContext, type ContextFields, type SessionContext } from '#lib/api/index.ts';
 
 	let {
 		sessionId = null,

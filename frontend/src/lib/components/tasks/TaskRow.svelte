@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Check, ArrowRight } from '@lucide/svelte';
-	import type { Task } from '$lib/api';
-	import { dueLabel } from '$lib/dates';
-	import { estimateLabel } from '$lib/estimates';
+	import type { Task } from '#lib/api/index.ts';
+	import { dueLabel } from '#lib/dates.ts';
+	import { estimateLabel } from '#lib/estimates.ts';
 
 	let {
 		task,

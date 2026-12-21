@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Download, RefreshCw } from '@lucide/svelte';
-	import { ExportData, PickFolder, RebuildSearchIndex } from '$lib/api';
-	import { isMobile } from '$lib/platform';
+	import { ExportData, PickFolder, RebuildSearchIndex } from '#lib/api/index.ts';
+	import { isMobile } from '#lib/platform.ts';
 
 	let exportMessage = $state('');
 	let exportError = $state(false);

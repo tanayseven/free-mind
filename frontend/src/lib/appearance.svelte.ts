@@ -1,6 +1,6 @@
 // The theme preference, shared by the layout (applies it) and Settings (changes it).
 
-import { applyTheme, loadThemePreference, type ThemePreference } from '$lib/theme';
+import { applyTheme, loadThemePreference, type ThemePreference } from '#lib/theme.ts';
 
 const darkQuery = () => window.matchMedia('(prefers-color-scheme: dark)');
 

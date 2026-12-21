@@ -9,11 +9,11 @@
 		SuggestTasks,
 		type CarryOver as Carried,
 		type Suggestion
-	} from '$lib/api';
-	import { changes } from '$lib/changes.svelte';
-	import { dayPlan } from '$lib/plan.svelte';
-	import { carriedLabel, reasonText } from '$lib/planning';
-	import { attempt } from '$lib/toast.svelte';
+	} from '#lib/api/index.ts';
+	import { changes } from '#lib/changes.svelte.ts';
+	import { dayPlan } from '#lib/plan.svelte.ts';
+	import { carriedLabel, reasonText } from '#lib/planning.ts';
+	import { attempt } from '#lib/toast.svelte.ts';
 	import EnergyPicker from './EnergyPicker.svelte';
 	import Priorities from './Priorities.svelte';
 

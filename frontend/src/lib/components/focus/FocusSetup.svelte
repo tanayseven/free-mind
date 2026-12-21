@@ -2,15 +2,21 @@
 	// Choose one thing and how long (FR-04.1–04.3).
 	import { untrack } from 'svelte';
 	import Play from '@lucide/svelte/icons/play';
-	import { GetResumeCard, GetTask, ListTasks, type ResumeCard as Card, type Task } from '$lib/api';
-	import { blocking } from '$lib/blocking.svelte';
-	import { changes } from '$lib/changes.svelte';
-	import { localToday } from '$lib/dates';
-	import { focus } from '$lib/focus.svelte';
-	import { dayPlan } from '$lib/plan.svelte';
-	import { PRESETS } from '$lib/focus';
-	import { estimateLabel } from '$lib/estimates';
-	import { attempt } from '$lib/toast.svelte';
+	import {
+		GetResumeCard,
+		GetTask,
+		ListTasks,
+		type ResumeCard as Card,
+		type Task
+	} from '#lib/api/index.ts';
+	import { blocking } from '#lib/blocking.svelte.ts';
+	import { changes } from '#lib/changes.svelte.ts';
+	import { localToday } from '#lib/dates.ts';
+	import { focus } from '#lib/focus.svelte.ts';
+	import { dayPlan } from '#lib/plan.svelte.ts';
+	import { PRESETS } from '#lib/focus.ts';
+	import { estimateLabel } from '#lib/estimates.ts';
+	import { attempt } from '#lib/toast.svelte.ts';
 	import ResumeCard from './ResumeCard.svelte';
 
 	let { taskId = null }: { taskId?: string | null } = $props();

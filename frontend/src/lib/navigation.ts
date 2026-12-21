@@ -1,9 +1,9 @@
 // Primary destinations (PRD §7.1) and their "g then key" shortcuts.
 
-import type { Pathname } from '$app/types';
+import type { RouteId } from '$app/types';
 
 export interface Destination {
-	href: Pathname;
+	href: RouteId;
 	label: string;
 	/** Pressed after `g`, e.g. `g t` opens Tasks. */
 	key: string;
@@ -19,7 +19,7 @@ export const destinations: Destination[] = [
 ];
 
 /** Whether `href` is the current page or a parent of it. */
-export function isActive(href: Pathname, pathname: string): boolean {
+export function isActive(href: RouteId, pathname: string): boolean {
 	return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/');
 }
 

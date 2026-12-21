@@ -1,8 +1,8 @@
 <script lang="ts">
 	// The end-of-day reflection (FR-03.4): optional, dismissible, and offered at
 	// most once a day (FR-08.4).
-	import { dayPlan } from '$lib/plan.svelte';
-	import { attempt, toasts } from '$lib/toast.svelte';
+	import { dayPlan } from '#lib/plan.svelte.ts';
+	import { attempt, toasts } from '#lib/toast.svelte.ts';
 
 	let text = $state('');
 	const done = $derived(dayPlan.plan?.items.filter((i) => i.task.status === 'done').length ?? 0);

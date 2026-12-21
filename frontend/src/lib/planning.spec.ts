@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Task } from '$lib/api';
+import type { Task } from '#lib/api/index.ts';
 import { carriedLabel, isAfter, move, moveTo, reasonText } from './planning';
 
 const task = (dueDate: string | null) => ({ dueDate }) as Task;

@@ -1,7 +1,7 @@
 // Session timing, worked out from the session's timestamps the same way the
 // Rust state machine does, so the face can tick every second without asking.
 
-import type { Session } from '$lib/api';
+import type { Session } from '#lib/api/index.ts';
 
 /** Focused time at `now` (ms since the epoch). */
 export function elapsedAt(session: Session, now: number): number {

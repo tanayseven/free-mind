@@ -1,7 +1,7 @@
-import { page } from '@vitest/browser/context';
+import { page } from 'vitest/browser';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { Task } from '$lib/api';
+import type { Task } from '#lib/api/index.ts';
 import TaskRow from './TaskRow.svelte';
 
 const base: Task = {
@@ -25,7 +25,7 @@ const base: Task = {
 
 describe('TaskRow', () => {
 	it('shows the next action and a calm past-due label', async () => {
-		render(TaskRow, { task: base, today: '2026-12-09', onopen: vi.fn(), ontoggle: vi.fn() });
+		await render(TaskRow, { task: base, today: '2026-12-09', onopen: vi.fn(), ontoggle: vi.fn() });
 		await expect.element(page.getByText('Re-run with tracing')).toBeInTheDocument();
 		const due = page.getByText(/^Was due/);
 		await expect.element(due).toHaveClass('text-attention');
@@ -34,7 +34,7 @@ describe('TaskRow', () => {
 	it('toggles and opens through separate controls', async () => {
 		const ontoggle = vi.fn();
 		const onopen = vi.fn();
-		render(TaskRow, { task: base, today: '2026-12-09', onopen, ontoggle });
+		await render(TaskRow, { task: base, today: '2026-12-09', onopen, ontoggle });
 		await page.getByRole('checkbox').click();
 		expect(ontoggle).toHaveBeenCalledOnce();
 		expect(onopen).not.toHaveBeenCalled();
@@ -43,7 +43,7 @@ describe('TaskRow', () => {
 	});
 
 	it('hides the next action and due date once done', async () => {
-		render(TaskRow, {
+		await render(TaskRow, {
 			task: { ...base, status: 'done' },
 			today: '2026-12-09',
 			onopen: vi.fn(),

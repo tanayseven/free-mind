@@ -1,12 +1,12 @@
 <script lang="ts">
 	// After a session: note where you left off (FR-06.1), then sort the thoughts
 	// parked during it (FR-05.3). Stopping early is fine; no judgement here.
-	import { SetTaskStatus, type ContextFields, type Session } from '$lib/api';
-	import { changes } from '$lib/changes.svelte';
-	import { contextPrefill, focus } from '$lib/focus.svelte';
-	import { sessionLabel } from '$lib/focus';
-	import { formatDuration } from '$lib/format';
-	import { attempt, toasts } from '$lib/toast.svelte';
+	import { SetTaskStatus, type ContextFields, type Session } from '#lib/api/index.ts';
+	import { changes } from '#lib/changes.svelte.ts';
+	import { contextPrefill, focus } from '#lib/focus.svelte.ts';
+	import { sessionLabel } from '#lib/focus.ts';
+	import { formatDuration } from '#lib/format.ts';
+	import { attempt, toasts } from '#lib/toast.svelte.ts';
 	import ContextForm from './ContextForm.svelte';
 	import DistractionReview from './DistractionReview.svelte';
 

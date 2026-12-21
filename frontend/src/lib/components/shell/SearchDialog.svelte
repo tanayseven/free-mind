@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Dialog } from 'bits-ui';
-	import { navigate } from '$lib/navigate';
+	import { navigate } from '#lib/navigate.ts';
 	import {
 		ListTodo,
 		FolderOpen,
@@ -10,8 +10,8 @@
 		History,
 		ListChecks
 	} from '@lucide/svelte';
-	import { Search, type SearchHit } from '$lib/api';
-	import { splitHighlights } from '$lib/highlight';
+	import { Search, type SearchHit } from '#lib/api/index.ts';
+	import { splitHighlights } from '#lib/highlight.ts';
 
 	let { open = $bindable(false) }: { open?: boolean } = $props();
 

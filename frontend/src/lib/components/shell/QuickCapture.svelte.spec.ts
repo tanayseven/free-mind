@@ -1,11 +1,11 @@
-import { page, userEvent } from '@vitest/browser/context';
+import { page, userEvent } from 'vitest/browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import QuickCapture from './QuickCapture.svelte';
 
 const capture = vi.fn();
 
-vi.mock('$lib/api', () => ({
+vi.mock('#lib/api/index.ts', () => ({
 	Capture: (c: unknown) => capture(c)
 }));
 
@@ -16,7 +16,7 @@ describe('QuickCapture', () => {
 	});
 
 	it('saves a task with two interactions: type, then Enter', async () => {
-		render(QuickCapture, { open: true });
+		await render(QuickCapture, { open: true });
 		const input = page.getByRole('textbox', { name: "What's on your mind?" });
 		await expect.element(input).toHaveFocus();
 		await userEvent.keyboard('Call the dentist{Enter}');
@@ -24,7 +24,7 @@ describe('QuickCapture', () => {
 	});
 
 	it('keeps the chosen type and does nothing when empty', async () => {
-		render(QuickCapture, { open: true });
+		await render(QuickCapture, { open: true });
 		await userEvent.keyboard('{Enter}');
 		expect(capture).not.toHaveBeenCalled();
 		await page.getByRole('radio', { name: 'Idea' }).click();
@@ -35,7 +35,7 @@ describe('QuickCapture', () => {
 
 	it('shows the error and keeps the text when saving fails', async () => {
 		capture.mockRejectedValue('disk full');
-		render(QuickCapture, { open: true });
+		await render(QuickCapture, { open: true });
 		const input = page.getByRole('textbox', { name: "What's on your mind?" });
 		await expect.element(input).toHaveFocus();
 		await userEvent.keyboard('Keep me{Enter}');

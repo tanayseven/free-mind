@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { ListTodo, FileText, FolderOpen, Archive } from '@lucide/svelte';
-	import type { InboxItem, InboxTarget } from '$lib/api';
+	import type { InboxItem, InboxTarget } from '#lib/api/index.ts';
 
 	let {
 		items,

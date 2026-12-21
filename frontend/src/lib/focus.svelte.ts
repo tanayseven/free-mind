@@ -12,7 +12,7 @@ import {
 	type EndReason,
 	type Session,
 	type StartInput
-} from '$lib/api';
+} from '#lib/api/index.ts';
 import { blocking } from './blocking.svelte';
 import { changes } from './changes.svelte';
 import { elapsedAt, remainingAt } from './focus';

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { X } from '@lucide/svelte';
-	import { toasts, type Toast } from '$lib/toast.svelte';
-	import { changes } from '$lib/changes.svelte';
+	import { toasts, type Toast } from '#lib/toast.svelte.ts';
+	import { changes } from '#lib/changes.svelte.ts';
 
 	async function undo(toast: Toast) {
 		toasts.dismiss(toast.id);

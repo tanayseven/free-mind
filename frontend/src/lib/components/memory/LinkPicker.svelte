@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Search, type SearchHit, type LinkTarget } from '$lib/api';
-	import { splitHighlights } from '$lib/highlight';
+	import { Search, type SearchHit, type LinkTarget } from '#lib/api/index.ts';
+	import { splitHighlights } from '#lib/highlight.ts';
 
 	let {
 		onpick,

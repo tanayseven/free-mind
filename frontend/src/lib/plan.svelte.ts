@@ -15,7 +15,7 @@ import {
 	type Energy,
 	type Plan,
 	type Preferences
-} from '$lib/api';
+} from '#lib/api/index.ts';
 import { changes } from './changes.svelte';
 import { localToday } from './dates';
 import { isAfter } from './planning';

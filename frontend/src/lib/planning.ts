@@ -1,7 +1,7 @@
 // Plain-language helpers for daily planning. No streaks, no scores, no
 // "missed": just what's useful to know (PRD §7.2).
 
-import type { SuggestionReason, Task } from '$lib/api';
+import type { SuggestionReason, Task } from '#lib/api/index.ts';
 import { daysBetween, dueLabel, parseLocalDate } from './dates';
 
 /** Why a task is suggested, in words. */
