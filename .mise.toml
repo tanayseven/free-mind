@@ -1,4 +1,4 @@
 [tools]
-node = "25.9.0"
+node = "26.15.1"
 rust = "stable"
 "npm:@tauri-apps/cli" = "latest"
