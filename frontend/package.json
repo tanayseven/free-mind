@@ -26,7 +26,7 @@
 	"devDependencies": {
 		"@eslint/compat": "^2.0.0",
 		"@eslint/js": "^10.0.0",
-		"@fontsource/fira-mono": "^5.0.0",
+		"@fontsource/fira-mono": "^6.0.0",
 		"@internationalized/date": "^3.12.0",
 		"@lucide/svelte": "^1.0.0",
 		"@neoconfetti/svelte": "^2.0.0",
