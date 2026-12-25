@@ -45,7 +45,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     src = "${finalAttrs.src}/frontend";
     # Update whenever frontend/package-lock.json changes; the nix job in the
     # release workflow prints the new hash when it's stale.
-    hash = "sha256-tQIoS1sSuE039j3dslqiHMyjoGtHvzwaVotjYi19xtk=";
+    hash = "sha256-T70hMJ7JjrtEtqHmis+25WNb4ZDCWr08zC5CysvE3mI=";
   };
 
   nativeBuildInputs = [
